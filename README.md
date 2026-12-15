@@ -15,7 +15,7 @@ Fork of my previous project Fiatlux, better-clone clones your repo as well as pe
 > **Early prototype.** The clone workflow works end to end. Dependency installs, file copying, and the blueprint registry are not built yet. See [Status](#status).
 
 Setting up a project you just cloned usually means copying commands from a README or running a setup script you have not read. 
-`better-clone` adds a layer of automation by performing those steps for you. It reads off a pre-defined steps in a 
+`better-clone` adds a layer of automation by performing those steps for you. It reads off pre-defined steps from a .toml blueprint file unique to your repo.
 
 ## Status
 
