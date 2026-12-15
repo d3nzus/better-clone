@@ -26,6 +26,20 @@ fn clone_url(repo: &str) -> String {
     }
 }
 
+fn clone_repo(repo: &str) -> Result<(), String> {
+    let status = Command::new("git")
+        .arg("clone")
+        .arg(repo)
+        .status()
+        .map_err(|err| format!("failed to run git clone {repo}: {err}"))?;
+
+    if !status.success() {
+        return Err(format!("git clone {repo} failed with {status}"));
+    }
+
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::clone_url;
@@ -41,18 +55,4 @@ mod tests {
             "https://github.com/example/web-app.git"
         );
     }
-}
-
-fn clone_repo(repo: &str) -> Result<(), String> {
-    let status = Command::new("git")
-        .arg("clone")
-        .arg(repo)
-        .status()
-        .map_err(|err| format!("failed to run git clone {repo}: {err}"))?;
-
-    if !status.success() {
-        return Err(format!("git clone {repo} failed with {status}"));
-    }
-
-    Ok(())
 }

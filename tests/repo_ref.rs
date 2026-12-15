@@ -67,7 +67,10 @@ fn rejects_invalid_links() {
         "--upload-pack=evil",
         "-oProxyCommand=evil",
     ] {
-        assert!(RepoRef::parse(input).is_err(), "expected {input:?} to be rejected");
+        assert!(
+            RepoRef::parse(input).is_err(),
+            "expected {input:?} to be rejected"
+        );
     }
 }
 

@@ -17,14 +17,15 @@ fn main() -> ExitCode {
         Ok(better_clone::cli::Command::Run(cli)) => {
             match better_clone::repo_ref::RepoRef::parse(&cli.link) {
                 Ok(repo) => match better_clone::source::retrieve_blueprint(&repo) {
-                    RetrieveResult::Found(blueprint) => match better_clone::blueprint::parse(&blueprint)
-                    {
-                        Ok(plan) => run_plan(plan),
-                        Err(err) => {
-                            eprintln!("error: {err}");
-                            ExitCode::from(1)
+                    RetrieveResult::Found(blueprint) => {
+                        match better_clone::blueprint::parse(&blueprint) {
+                            Ok(plan) => run_plan(plan),
+                            Err(err) => {
+                                eprintln!("error: {err}");
+                                ExitCode::from(1)
+                            }
                         }
-                    },
+                    }
                     RetrieveResult::NotFound => {
                         eprintln!("error: blueprint not found");
                         ExitCode::from(1)

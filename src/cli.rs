@@ -42,7 +42,10 @@ pub fn parse_from(mut args: Arguments) -> Result<Command, String> {
     };
 
     if let Some(leftover) = args.finish().first() {
-        return Err(format!("unexpected argument: {}", leftover.to_string_lossy()));
+        return Err(format!(
+            "unexpected argument: {}",
+            leftover.to_string_lossy()
+        ));
     }
 
     Ok(Command::Run(Cli { link }))
