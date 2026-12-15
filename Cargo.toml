@@ -1,0 +1,7 @@
+[package]
+name = "better-clone"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+pico-args = "0.5"
