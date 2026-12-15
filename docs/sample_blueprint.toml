@@ -1,0 +1,24 @@
+schema = 1
+repo = "github.com/example/web-app"
+commit = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
+
+[meta]
+description = "Sample"
+
+[[steps]]
+type = "clone"
+
+[[steps]]
+type = "install"
+manager = "npm"
+
+[[steps]]
+type = "copy_file"
+from = ".env.example"
+to = ".env"
+overwrite = false
+
+[[steps]]
+type = "docker_build"
+tag = "web-app:dev"
+optional = true
