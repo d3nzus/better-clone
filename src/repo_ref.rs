@@ -51,7 +51,7 @@ impl RepoRef {
     }
 
     pub fn web_url(&self) -> String {
-        format!("https://{GITHUB_HOST}/{}", self.slug())
+        format!("https://{GITHUB}/{}", self.slug())
     }
 
     pub fn clone_url(&self) -> String {
