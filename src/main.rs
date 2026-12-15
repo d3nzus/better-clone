@@ -1,6 +1,9 @@
 // parse args, call lib, print errors
 use std::process::ExitCode;
 
+use better_clone::plan::Plan;
+use better_clone::source::RetrieveResult;
+
 fn main() -> ExitCode {
     match better_clone::cli::parse() {
         Ok(better_clone::cli::Command::Help) => {
@@ -13,7 +16,24 @@ fn main() -> ExitCode {
         }
         Ok(better_clone::cli::Command::Run(cli)) => {
             match better_clone::repo_ref::RepoRef::parse(&cli.link) {
-                Ok(_repo) => ExitCode::SUCCESS,
+                Ok(repo) => match better_clone::source::retrieve_blueprint(&repo) {
+                    RetrieveResult::Found(blueprint) => match better_clone::blueprint::parse(&blueprint)
+                    {
+                        Ok(plan) => run_plan(plan),
+                        Err(err) => {
+                            eprintln!("error: {err}");
+                            ExitCode::from(1)
+                        }
+                    },
+                    RetrieveResult::NotFound => {
+                        eprintln!("error: blueprint not found");
+                        ExitCode::from(1)
+                    }
+                    RetrieveResult::Err(err) => {
+                        eprintln!("error: {err}");
+                        ExitCode::from(1)
+                    }
+                },
                 Err(err) => {
                     eprintln!("error: {err}");
                     ExitCode::from(2)
@@ -23,6 +43,29 @@ fn main() -> ExitCode {
         Err(err) => {
             eprintln!("error: {err}\n\n{}", better_clone::cli::HELP);
             ExitCode::from(2)
+        }
+    }
+}
+
+fn run_plan(plan: Plan) -> ExitCode {
+    match better_clone::ui::confirm_plan(&plan) {
+        Ok(true) => match better_clone::executor::execute(plan) {
+            Ok(()) => {
+                println!("Clone completed successfully.");
+                ExitCode::SUCCESS
+            }
+            Err(err) => {
+                eprintln!("error: {err}");
+                ExitCode::from(1)
+            }
+        },
+        Ok(false) => {
+            println!("cancelled clone.");
+            ExitCode::SUCCESS
+        }
+        Err(err) => {
+            eprintln!("error: {err}");
+            ExitCode::from(1)
         }
     }
 }

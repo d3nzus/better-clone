@@ -1,0 +1,46 @@
+use std::fs;
+use std::process::Command;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use better_clone::blueprint::Step;
+use better_clone::executor;
+use better_clone::plan::Plan;
+
+#[test]
+fn executes_clone_step() {
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let base = std::env::temp_dir().join(format!(
+        "better-clone-executor-test-{}-{nonce}",
+        std::process::id()
+    ));
+    let source = base.join("source.git");
+    let work = base.join("work");
+    fs::create_dir_all(&work).unwrap();
+
+    let init = Command::new("git")
+        .args(["init", "--bare"])
+        .arg(&source)
+        .status()
+        .unwrap();
+    assert!(init.success());
+
+    let original_dir = std::env::current_dir().unwrap();
+    std::env::set_current_dir(&work).unwrap();
+
+    let plan = Plan {
+        repo: source.to_string_lossy().into_owned(),
+        commit: None,
+        steps: vec![Step::Clone],
+    };
+    let result = executor::execute(plan);
+
+    std::env::set_current_dir(&original_dir).unwrap();
+
+    result.unwrap();
+    assert!(work.join("source").exists());
+
+    let _ = fs::remove_dir_all(&base);
+}
