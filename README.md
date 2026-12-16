@@ -15,27 +15,15 @@ Fork of my previous project Fiatlux, better-clone clones your repo as well as pe
   <a href="https://github.com/d3nzus/better-clone/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/d3nzus/better-clone" /></a>
 </p>
 
-> **Early prototype.** The clone workflow works end to end. Dependency installs, file copying, and the blueprint registry are not built yet. See [Status](#status).
+> **Early prototype.** The clone workflow works end to end. Dependency installs, file copying, and the blueprint registry are not built yet. See [Status](docs/status.md).
 
 Setting up a project you just cloned usually means copying commands from a README or running a setup script you have not read. 
 `better-clone` adds a layer of automation by performing those steps for you. It reads off pre-defined steps from a .toml blueprint file unique to your repo.
 
 ## Status
 
-**Works today**
+See [`docs/status.md`](docs/status.md).
 
-- [x] GitHub link parsing and validation
-- [x] Blueprint TOML parsing and validation
-- [x] Plan preview with a `Continue? [y/N]` prompt
-- [x] `clone` step execution
-- [x] Default blueprint generated in memory when none is found
-
-**Not built yet**
-
-- [ ] Blueprint cache and registry lookup (currently stubbed as "not found")
-- [ ] Project type detection to suggest richer blueprints
-- [ ] Running `install`, `copy_file`, `docker_build` and `run` steps
-- [ ] Blueprint hash and signature checks
 ## Requirements
 
 - Rust and Cargo
