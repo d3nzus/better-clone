@@ -18,6 +18,7 @@ fn main() -> ExitCode {
             match better_clone::repo_ref::RepoRef::parse(&cli.link) {
                 Ok(repo) => match better_clone::source::retrieve_blueprint(&repo) {
                     RetrieveResult::Found(blueprint) => {
+                        println!("Loading blueprint..");
                         match better_clone::blueprint::parse(&blueprint) {
                             Ok(plan) => run_plan(plan),
                             Err(err) => {

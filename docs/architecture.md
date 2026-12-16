@@ -22,11 +22,11 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 `retrieve_blueprint` checks sources in order:
 
-1. **Cache** (`cache.rs`, currently stubbed as `NotFound`)
-2. **Registry** (`registry.rs`, currently stubbed as `NotFound`)
+1. **In-repo** (`in_repo.rs`, currently stubbed as `NotFound`)
+2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table; rejects rows where `trustworthy` is false
 3. **Default** (`blueprint_helper.rs`) — generates a minimal `clone`-only blueprint
 
-Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Err(String)`). A cache `Found` wins immediately. Cache errors are combined with registry results: a registry `Found` still succeeds, otherwise errors are reported together. If everything is not found, the default blueprint is generated in memory and goes through the same parser. Sending generated blueprints back to the registry is a TODO.
+Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Err(String)`). Sources are checked in order and the first `Found` wins immediately. If no source has a blueprint, errors from any failing sources are reported together; if there are no errors, the default blueprint is generated in memory and goes through the same parser. Sending generated blueprints back to Supabase is a TODO.
 
 ## Data model
 

@@ -15,7 +15,7 @@ Fork of my previous project Fiatlux, better-clone clones your repo as well as pe
   <a href="https://github.com/d3nzus/better-clone/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/d3nzus/better-clone" /></a>
 </p>
 
-> **Early prototype.** The clone workflow works end to end. Dependency installs, file copying, and the blueprint registry are not built yet. See [Status](docs/status.md).
+> **Early prototype.** The clone workflow works end to end. Dependency installs and file copying are not built yet. See [Status](docs/status.md).
 
 Setting up a project you just cloned usually means copying commands from a README or running a setup script you have not read. 
 `better-clone` adds a layer of automation by performing those steps for you. It reads off pre-defined steps from a .toml blueprint file unique to your repo.
@@ -126,7 +126,7 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 1. `cli.rs` reads the command-line arguments.
 2. `repo_ref.rs` validates and normalizes the GitHub link.
-3. `source/` looks for a blueprint in the cache, then the registry, or builds a default one.
+3. `source/` looks for a blueprint in the repo, then Supabase, or builds a default one.
 4. `blueprint.rs` parses the TOML into a `Plan`.
 5. `plan.rs` creates the human-readable preview.
 6. `ui.rs` asks for approval.
@@ -144,8 +144,8 @@ src/
 ├── source/
 │   ├── mod.rs           # Blueprint lookup flow
 │   ├── blueprint_helper.rs  # Default blueprint generation
-│   ├── cache.rs         # Cache source (stub)
-│   └── registry.rs      # Registry source (stub)
+│   ├── in_repo.rs       # In-repo source (stub)
+│   └── supabase.rs      # Supabase blueprint lookup
 ├── plan.rs              # Plan and preview text
 ├── ui.rs                # Approval prompt and terminal helpers
 ├── executor.rs          # Step execution
@@ -175,8 +175,8 @@ Details are in [`docs/build_order.md`](docs/build_order.md).
 | --- | --- |
 | v0.1 | Parse the link, show a preview, run `git clone` |
 | v0.2 | `Blueprint` and `Step` types, `install` and `copy_file`, executor, local blueprint file |
-| v0.3 | In-repo `.better-clone.toml` and a cache |
-| v0.4 | Registry fetch with hash checks |
+| v0.3 | In-repo `.better-clone.toml` |
+| v0.4 | Supabase registry fetch with hash checks |
 | v0.5 | Detect steps for repos with no blueprint (Node and Python first) |
 | Later | Signatures, Docker steps, sandboxing, more detectors |
 
