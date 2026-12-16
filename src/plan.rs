@@ -20,6 +20,13 @@ impl Plan {
             ));
         }
 
+        if self.steps.len() == 1 {
+            preview.push_str(
+                "\n
+            Nothing else will run.
+            ",
+            )
+        }
         preview
     }
 

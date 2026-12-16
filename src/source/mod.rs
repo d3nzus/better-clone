@@ -13,6 +13,7 @@ pub enum RetrieveResult {
 }
 
 pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
+    println!("Searching for blueprint for {}..", repo_ref.slug());
     let cache_result = cache::retrieve_blueprint(repo_ref);
     let cache_err = match cache_result {
         RetrieveResult::Found(blueprint) => return RetrieveResult::Found(blueprint),
@@ -25,7 +26,7 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
     match (cache_err, registry_result) {
         (_, RetrieveResult::Found(blueprint)) => RetrieveResult::Found(blueprint),
         (None, RetrieveResult::NotFound) => {
-            println!("Blueprint not found. Creating new.");
+            println!("No blueprint found. Loading default(clone only)");
             let blueprint = blueprint_helper::create_blueprint(repo_ref);
             // TODO: send the generated blueprint to the registry for storage.
             RetrieveResult::Found(blueprint)
