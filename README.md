@@ -75,7 +75,7 @@ Accepted link formats:
 
 ## Blueprint format
 
-A blueprint is a TOML file that describes a repository and the steps to set it up. For a full example, see [`docs/sample_blueprint.toml`](docs/sample_blueprint.toml).
+A blueprint is a TOML file that describes a repository and the steps to set it up. For a full example, see [`tests/sample_blueprint.toml`](tests/sample_blueprint.toml).
 
 ```toml
 schema = 1

@@ -49,7 +49,7 @@ You can run the tool locally with:
 cargo run -- https://github.com/owner/repo
 ```
 
-If you add or change a blueprint step type, update the parser, tests, README, and `docs/sample_blueprint.toml` as needed.
+If you add or change a blueprint step type, update the parser, tests, README, and `tests/sample_blueprint.toml` as needed.
 
 ### 4. Commit Your Changes
 

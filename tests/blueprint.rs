@@ -2,7 +2,7 @@ use better_clone::blueprint::{self, Step};
 
 #[test]
 fn parses_sample_blueprint() {
-    let plan = blueprint::parse(include_str!("../docs/sample_blueprint.toml")).unwrap();
+    let plan = blueprint::parse(include_str!("sample_blueprint.toml")).unwrap();
 
     assert_eq!(plan.repo, "github.com/example/web-app");
     assert_eq!(
