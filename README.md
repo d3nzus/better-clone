@@ -10,6 +10,9 @@ Fork of my previous project Fiatlux, better-clone clones your repo as well as pe
 
 <p align="center">
   <a href="https://github.com/d3nzus/better-clone/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/d3nzus/better-clone/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://github.com/d3nzus/better-clone/releases"><img alt="Version" src="https://img.shields.io/github/v/release/d3nzus/better-clone" /></a>
+  <a href="https://github.com/d3nzus/better-clone/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/d3nzus/better-clone" /></a>
+  <a href="https://github.com/d3nzus/better-clone/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/d3nzus/better-clone" /></a>
 </p>
 
 > **Early prototype.** The clone workflow works end to end. Dependency installs, file copying, and the blueprint registry are not built yet. See [Status](#status).
@@ -193,12 +196,16 @@ Details are in [`docs/build_order.md`](docs/build_order.md).
 
 ```text
 $ better-clone https://github.com/example/web-app
-Blueprint not found. Creating new.
+Searching for blueprint for example/web-app..
+No blueprint found. Loading default(clone only)
 Blueprint loaded.
 
 better-clone will:
     1. clone github.com/example/web-app
 
+
+            Nothing else will run.
+            
 Continue? [y/N] y
 ...
 Clone completed successfully.
