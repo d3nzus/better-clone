@@ -21,6 +21,11 @@ Fork of my previous project Fiatlux, better-clone clones your repo as well as pe
 Setting up a project you just cloned usually means copying commands from a README or running a setup script you have not read. 
 `better-clone` adds a layer of automation by performing those steps for you. It reads off pre-defined steps from a .toml blueprint file unique to your repo.
 
+<p align="center">
+  <img src="docs/demo.gif" alt="better-clone demo" width="600" />
+</p>
+
+
 ## Status
 
 See [`docs/status.md`](docs/status.md).
