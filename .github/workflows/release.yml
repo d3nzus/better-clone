@@ -2,8 +2,6 @@ name: Release
 
 on:
   pull_request:
-  push:
-    branches: [main]
 
 permissions:
   contents: write
@@ -31,50 +29,8 @@ jobs:
       - run: cargo test --all-targets --locked
       - run: cp "${{ matrix.binary }}" "${{ matrix.asset }}"
         shell: bash
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.asset }}
-          path: ${{ matrix.asset }}
-
-  publish-tag:
-    if: github.event_name == 'push'
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
-      - id: version
-        run: |
-          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-      - id: check
-        run: |
-          if gh release view "v${{ steps.version.outputs.version }}" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - if: steps.check.outputs.exists == 'false'
-        run: gh release create "v${{ steps.version.outputs.version }}" dist/* --title "v${{ steps.version.outputs.version }}" --notes "Release v${{ steps.version.outputs.version }}"
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-  publish-pr:
-    if: github.event_name == 'pull_request'
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: pr-${{ github.event.pull_request.number }}
           prerelease: true
-          files: dist/*
+          files: ${{ matrix.asset }}
