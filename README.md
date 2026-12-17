@@ -24,11 +24,6 @@ Setting up a project you just cloned usually means copying commands from a READM
 
 See [`docs/status.md`](docs/status.md).
 
-## Requirements
-
-- Rust and Cargo
-- `git` available on your `PATH`
-
 ## Installation
 
 Linux (x86_64):
@@ -42,9 +37,6 @@ Windows (PowerShell):
 ```bash
 irm https://d3nzus.github.io/better-clone/install.ps1 | iex
 ```
-
-Or download `better-clone-windows-x86_64.exe` manually from
-[Releases](https://github.com/d3nzus/better-clone/releases).
 
 ## Usage
 
@@ -169,19 +161,6 @@ cargo test --all-targets --locked
 ```
 
 The workflow in `.github/workflows/ci.yml` runs these on every push and pull request.
-
-## Roadmap
-
-Details are in [`docs/build_order.md`](docs/build_order.md).
-
-| Version | Goal |
-| --- | --- |
-| v0.1 | Parse the link, show a preview, run `git clone` |
-| v0.2 | `Blueprint` and `Step` types, `install` and `copy_file`, executor, local blueprint file |
-| v0.3 | In-repo `.better-clone.toml` |
-| v0.4 | Supabase registry fetch with hash checks |
-| v0.5 | Detect steps for repos with no blueprint (Node and Python first) |
-| Later | Signatures, Docker steps, sandboxing, more detectors |
 
 ### Example session
 
