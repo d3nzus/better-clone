@@ -5,3 +5,4 @@ pub mod plan;
 pub mod repo_ref;
 pub mod source;
 pub mod ui;
+pub mod update;

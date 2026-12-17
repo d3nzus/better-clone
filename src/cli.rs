@@ -4,6 +4,7 @@ use pico_args::Arguments;
 pub const HELP: &str = "
 Usage:
   better-clone <Repository Link>    Clone Repository
+  better-clone update               Update to the latest version
   better-clone -h, --help           View Help
   better-clone -v, -V, --version    View version
 ";
@@ -16,6 +17,7 @@ pub struct Cli {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Command {
     Run(Cli),
+    Update,
     Help,
     Version,
 }
@@ -33,12 +35,10 @@ pub fn parse_from(mut args: Arguments) -> Result<Command, String> {
         return Ok(Command::Version);
     }
 
-    let link = match args.free_from_str::<String>() {
-        Ok(link) => link,
-        Err(pico_args::Error::MissingArgument) => {
-            return Err("missing required argument: <link>".to_string());
-        }
-        Err(err) => return Err(format!("invalid <link>: {err}")),
+    let first = match args.opt_free_from_str::<String>() {
+        Ok(Some(value)) => value,
+        Ok(None) => return Err("missing required argument: <link>".to_string()),
+        Err(err) => return Err(format!("invalid argument: {err}")),
     };
 
     if let Some(leftover) = args.finish().first() {
@@ -48,5 +48,9 @@ pub fn parse_from(mut args: Arguments) -> Result<Command, String> {
         ));
     }
 
-    Ok(Command::Run(Cli { link }))
+    if first == "update" {
+        return Ok(Command::Update);
+    }
+
+    Ok(Command::Run(Cli { link: first }))
 }

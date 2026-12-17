@@ -52,6 +52,7 @@ Or download `better-clone-windows-x86_64.exe` manually from
 better-clone <github-link>
 better-clone --help
 better-clone --version
+better-clone update
 ```
 
 Accepted link formats:
