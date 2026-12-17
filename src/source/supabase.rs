@@ -4,7 +4,37 @@ use serde::Deserialize;
 use super::RetrieveResult;
 
 const BLUEPRINTS_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/blueprints";
+const APP_CONFIG_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/app_config";
 const EMBEDDED_KEY: Option<&str> = option_env!("SUPABASE_PUBLIC_KEY");
+
+#[derive(Deserialize)]
+struct ConfigRow {
+    value: String,
+}
+
+fn public_key() -> Option<String> {
+    dotenvy::dotenv().ok();
+    std::env::var("SUPABASE_PUBLIC_KEY")
+        .ok()
+        .or_else(|| EMBEDDED_KEY.map(str::to_string))
+        .map(|key| key.trim().to_string())
+        .filter(|key| !key.is_empty())
+}
+
+pub fn latest_version() -> Option<String> {
+    let key = public_key()?;
+    let url = format!("{APP_CONFIG_URL}?key=eq.latest_version&select=value&limit=1");
+    let response = ureq::get(&url)
+        .set("apikey", &key)
+        .set("Authorization", &format!("Bearer {key}"))
+        .call()
+        .ok()?;
+    let rows: Vec<ConfigRow> = response.into_json().ok()?;
+    rows.into_iter()
+        .next()
+        .map(|row| row.value.trim().to_string())
+        .filter(|value| !value.is_empty())
+}
 
 #[derive(Deserialize)]
 struct BlueprintRow {
@@ -14,15 +44,8 @@ struct BlueprintRow {
 }
 
 pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
-    dotenvy::dotenv().ok();
-    let key = match std::env::var("SUPABASE_PUBLIC_KEY")
-        .ok()
-        .or_else(|| EMBEDDED_KEY.map(str::to_string))
-        .map(|key| key.trim().to_string())
-        .filter(|key| !key.is_empty())
-    {
-        Some(key) => key,
-        None => return RetrieveResult::NotFound,
+    let Some(key) = public_key() else {
+        return RetrieveResult::NotFound;
     };
 
     let url = format!(
