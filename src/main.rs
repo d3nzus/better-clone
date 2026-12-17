@@ -17,30 +17,53 @@ fn main() -> ExitCode {
         }
         Ok(better_clone::cli::Command::Update) => better_clone::update::run_update(),
         Ok(better_clone::cli::Command::Run(cli)) => {
-            if better_clone::update::check_for_update() {
+            let update_status = better_clone::ui::start_activity("Checking for updates…");
+            let outdated = better_clone::update::check_for_update();
+            update_status.clear();
+            if outdated {
                 return ExitCode::from(1);
             }
             match better_clone::repo_ref::RepoRef::parse(&cli.link) {
-                Ok(repo) => match better_clone::source::retrieve_blueprint(&repo) {
-                    RetrieveResult::Found(blueprint) => {
-                        println!("Loading blueprint..");
-                        match better_clone::blueprint::parse(&blueprint) {
-                            Ok(plan) => run_plan(plan),
-                            Err(err) => {
-                                eprintln!("error: {err}");
-                                ExitCode::from(1)
+                Ok(repo) => {
+                    let search_status = better_clone::ui::start_status("Searching for blueprint…");
+                    let (result, origin) =
+                        better_clone::source::retrieve_blueprint_with_origin(&repo);
+                    search_status.finish();
+                    match result {
+                        RetrieveResult::Found(blueprint) => {
+                            if origin == Some(better_clone::source::BlueprintOrigin::Supabase) {
+                                better_clone::ui::print_status(
+                                    "Trustworthy blueprint found in registry.",
+                                );
+                            }
+                            let message = match origin {
+                                Some(better_clone::source::BlueprintOrigin::InRepo) => {
+                                    "Blueprint loaded from repository"
+                                }
+                                Some(better_clone::source::BlueprintOrigin::Supabase) => {
+                                    "Blueprint loaded from registry"
+                                }
+                                _ => "Default blueprint loaded (clone only)",
+                            };
+                            better_clone::ui::print_status(message);
+                            match better_clone::blueprint::parse(&blueprint) {
+                                Ok(plan) => run_plan(plan),
+                                Err(err) => {
+                                    eprintln!("error: {err}");
+                                    ExitCode::from(1)
+                                }
                             }
                         }
+                        RetrieveResult::NotFound => {
+                            eprintln!("error: blueprint not found");
+                            ExitCode::from(1)
+                        }
+                        RetrieveResult::Err(err) => {
+                            eprintln!("error: {err}");
+                            ExitCode::from(1)
+                        }
                     }
-                    RetrieveResult::NotFound => {
-                        eprintln!("error: blueprint not found");
-                        ExitCode::from(1)
-                    }
-                    RetrieveResult::Err(err) => {
-                        eprintln!("error: {err}");
-                        ExitCode::from(1)
-                    }
-                },
+                }
                 Err(err) => {
                     eprintln!("error: {err}");
                     ExitCode::from(2)

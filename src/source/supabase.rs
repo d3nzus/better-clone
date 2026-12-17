@@ -84,6 +84,5 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
         return RetrieveResult::Err("Found blueprint is not trustworthy.".to_string());
     }
 
-    println!("Trustworthy blueprint found in registry.");
     RetrieveResult::Found(row.blueprint_string)
 }

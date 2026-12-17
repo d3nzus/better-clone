@@ -13,6 +13,7 @@ Fork of my previous project Fiatlux, better-clone clones your repo as well as pe
   <a href="https://github.com/d3nzus/better-clone/releases"><img alt="Version" src="https://img.shields.io/github/v/release/d3nzus/better-clone" /></a>
   <a href="https://github.com/d3nzus/better-clone/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/d3nzus/better-clone" /></a>
   <a href="https://github.com/d3nzus/better-clone/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/d3nzus/better-clone" /></a>
+  <a href="https://github.com/d3nzus/better-clone/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/d3nzus/better-clone/total" /></a>
 </p>
 
 > **Early prototype.** The clone workflow works end to end. Dependency installs and file copying are not built yet. See [Status](docs/status.md).

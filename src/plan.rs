@@ -30,7 +30,7 @@ impl Plan {
         preview
     }
 
-    fn describe_step(&self, step: &Step) -> String {
+    pub(crate) fn describe_step(&self, step: &Step) -> String {
         match step {
             Step::Clone => match &self.commit {
                 Some(commit) => format!("clone {} at {commit}", self.repo),
