@@ -3,7 +3,8 @@
 Blueprints are stored in the `blueprints` table and queried through the Supabase REST API.
 
 - Endpoint: `https://ootwuvokusnaynactdnm.supabase.co/rest/v1/blueprints`
-- Auth: `SUPABASE_PUBLIC_KEY` from `.env`, sent as both `apikey` and `Authorization: Bearer`.
+- Auth: `SUPABASE_PUBLIC_KEY`, sent as both `apikey` and `Authorization: Bearer`. Resolution order: runtime env/`.env` override, compile-time env override, then the built-in publishable key default.
+- The key is a Supabase publishable (`sb_publishable_...`) key and is public by design. Access control must be enforced with Row Level Security (RLS): anon access should be read-only for `blueprints` and `app_config`. Never embed a secret/service-role key.
 - Match: `author = repo_ref.owner` and `repo-name = repo_ref.name`.
 - Fields used: `blueprint-string`, `trustworthy`.
 

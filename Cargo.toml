@@ -2,6 +2,14 @@
 name = "better-clone"
 version = "0.1.2"
 edition = "2024"
+rust-version = "1.85"
+description = "Git clone with blueprint-driven dev environment setup"
+license = "MIT"
+repository = "https://github.com/d3nzus/better-clone"
+readme = "README.md"
+keywords = ["cli", "git-clone", "setup", "blueprint", "dev-environment"]
+categories = ["command-line-utilities", "development-tools"]
+exclude = [".github", "installation"]
 
 [dependencies]
 anstream = "1.0.1"

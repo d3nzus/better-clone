@@ -6,6 +6,7 @@ use super::RetrieveResult;
 const BLUEPRINTS_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/blueprints";
 const APP_CONFIG_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/app_config";
 const EMBEDDED_KEY: Option<&str> = option_env!("SUPABASE_PUBLIC_KEY");
+const DEFAULT_PUBLIC_KEY: &str = "sb_publishable_2mhdeu8LBGPi2T1gUq06GA_N6-dY0do";
 
 #[derive(Deserialize)]
 struct ConfigRow {
@@ -17,6 +18,7 @@ fn public_key() -> Option<String> {
     std::env::var("SUPABASE_PUBLIC_KEY")
         .ok()
         .or_else(|| EMBEDDED_KEY.map(str::to_string))
+        .or_else(|| Some(DEFAULT_PUBLIC_KEY.to_string()))
         .map(|key| key.trim().to_string())
         .filter(|key| !key.is_empty())
 }
