@@ -5,18 +5,12 @@
 </p>
 
 <p align="center">
-Fork of my previous project Fiatlux, better-clone clones your repo as well as performs the dev environment setup for you
-</p>
-
-<p align="center">
   <a href="https://github.com/d3nzus/better-clone/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/d3nzus/better-clone/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="https://github.com/d3nzus/better-clone/releases"><img alt="Version" src="https://img.shields.io/github/v/release/d3nzus/better-clone" /></a>
   <a href="https://github.com/d3nzus/better-clone/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/d3nzus/better-clone" /></a>
   <a href="https://github.com/d3nzus/better-clone/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/d3nzus/better-clone" /></a>
   <a href="https://github.com/d3nzus/better-clone/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/d3nzus/better-clone/total" /></a>
 </p>
-
-> **Early prototype.** The clone workflow works end to end. Dependency installs and file copying are not built yet. See [Status](docs/status.md).
 
 Setting up a project you just cloned usually means copying commands from a README or running a setup script you have not read. 
 `better-clone` adds a layer of automation by performing those steps for you. It reads off pre-defined steps from a .toml blueprint file unique to your repo.
@@ -26,9 +20,9 @@ Setting up a project you just cloned usually means copying commands from a READM
 </p>
 
 
-## Status
 
-See [`docs/status.md`](docs/status.md).
+
+> **Early prototype.** The clone workflow works end to end. Dependency installs and file copying are not built yet. See [Status](docs/status.md).
 
 ## Installation
 
@@ -167,24 +161,3 @@ cargo test --all-targets --locked
 ```
 
 The workflow in `.github/workflows/ci.yml` runs these on every push and pull request.
-
-### Example session
-
-```text
-$ better-clone https://github.com/example/web-app
-Searching for blueprint for example/web-app..
-No blueprint found. Loading default(clone only)
-Blueprint loaded.
-
-better-clone will:
-    1. clone github.com/example/web-app
-
-
-            Nothing else will run.
-            
-Continue? [y/N] y
-...
-Clone completed successfully.
-```
-
-Answer anything other than `y` and it prints `cancelled clone.` and exits without running any step.
