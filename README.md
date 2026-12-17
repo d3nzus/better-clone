@@ -31,18 +31,20 @@ See [`docs/status.md`](docs/status.md).
 
 ## Installation
 
-From a local checkout:
+Linux (x86_64):
 
 ```bash
-cargo install --path .
+curl -fsSL https://d3nzus.github.io/better-clone/install.sh | bash
 ```
 
-Or build and run without installing:
+Windows (PowerShell):
 
 ```bash
-cargo build
-cargo run -- https://github.com/owner/repo
+irm https://d3nzus.github.io/better-clone/install.ps1 | iex
 ```
+
+Or download `better-clone-windows-x86_64.exe` manually from
+[Releases](https://github.com/d3nzus/better-clone/releases).
 
 ## Usage
 

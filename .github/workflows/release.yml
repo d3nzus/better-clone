@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            asset: better-clone-windows-x86_64.exe
+            binary: target/release/better-clone.exe
+          - os: ubuntu-latest
+            asset: better-clone-linux-x86_64
+            binary: target/release/better-clone
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --locked
+        env:
+          SUPABASE_PUBLIC_KEY: ${{ secrets.SUPABASE_PUBLIC_KEY }}
+      - run: cargo test --all-targets --locked
+      - run: cp "${{ matrix.binary }}" "${{ matrix.asset }}"
+        shell: bash
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: pr-${{ github.event.pull_request.number }}
+          prerelease: true
+          files: ${{ matrix.asset }}
