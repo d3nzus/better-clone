@@ -34,7 +34,7 @@ curl -fsSL https://d3nzus.github.io/better-clone/install.sh | bash
 
 Windows (PowerShell):
 
-```bash
+```powershell
 irm https://d3nzus.github.io/better-clone/install.ps1 | iex
 ```
 
