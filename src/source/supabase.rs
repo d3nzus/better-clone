@@ -5,6 +5,7 @@ use super::RetrieveResult;
 
 const BLUEPRINTS_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/blueprints";
 const APP_CONFIG_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/app_config";
+const VERSION_SYNTAX_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/version_syntax";
 const EMBEDDED_KEY: Option<&str> = option_env!("SUPABASE_PUBLIC_KEY");
 const DEFAULT_PUBLIC_KEY: &str = "sb_publishable_2mhdeu8LBGPi2T1gUq06GA_N6-dY0do";
 
@@ -36,6 +37,26 @@ pub fn latest_version() -> Option<String> {
         .next()
         .map(|row| row.value.trim().to_string())
         .filter(|value| !value.is_empty())
+}
+
+#[derive(Deserialize)]
+struct VersionSyntaxRow {
+    syntax: String,
+}
+
+pub fn version_syntax(tool: &str) -> Option<String> {
+    let key = public_key()?;
+    let url = format!("{VERSION_SYNTAX_URL}?tool=eq.{tool}&select=syntax&limit=1");
+    let response = ureq::get(&url)
+        .set("apikey", &key)
+        .set("Authorization", &format!("Bearer {key}"))
+        .call()
+        .ok()?;
+    let rows: Vec<VersionSyntaxRow> = response.into_json().ok()?;
+    rows.into_iter()
+        .next()
+        .map(|row| row.syntax.trim().to_string())
+        .filter(|syntax| !syntax.is_empty())
 }
 
 #[derive(Deserialize)]

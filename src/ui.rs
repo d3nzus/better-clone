@@ -129,18 +129,23 @@ pub fn print_plan_preview(plan: &Plan) {
         HEADING.render_reset()
     );
 
-    for (index, step) in plan.steps.iter().enumerate() {
+    let mut step_number = 0;
+    for step in &plan.steps {
+        let Some(description) = plan.describe_step(step) else {
+            continue;
+        };
+        step_number += 1;
         let _ = writeln!(
             out,
             "  {}{}.{} {}",
             ACCENT.render(),
-            index + 1,
+            step_number,
             ACCENT.render_reset(),
-            plan.describe_step(step)
+            description
         );
     }
 
-    if plan.steps.len() == 1 {
+    if step_number == 1 {
         let _ = writeln!(out);
         let _ = writeln!(
             out,

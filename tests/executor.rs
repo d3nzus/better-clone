@@ -33,6 +33,7 @@ fn executes_clone_step() {
     let plan = Plan {
         repo: source.to_string_lossy().into_owned(),
         commit: None,
+        requirements: vec![],
         steps: vec![Step::Clone],
     };
     let result = executor::execute(plan);

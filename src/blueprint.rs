@@ -11,8 +11,17 @@ pub struct Blueprint {
     #[serde(default)]
     pub commit: Option<String>,
     #[serde(default)]
+    pub requirements: Vec<Requirement>,
+    #[serde(default)]
     pub meta: Meta,
     pub steps: Vec<Step>,
+}
+
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+pub struct Requirement {
+    pub tool: String,
+    #[serde(default)]
+    pub min_version: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize, PartialEq, Eq)]
@@ -28,6 +37,7 @@ pub enum Step {
     Install {
         manager: String,
     },
+    Verify,
     CopyFile {
         from: String,
         to: String,
@@ -55,6 +65,7 @@ impl Blueprint {
         Plan {
             repo: self.repo,
             commit: self.commit,
+            requirements: self.requirements,
             steps: self.steps,
         }
     }

@@ -1,4 +1,4 @@
-use better_clone::blueprint::{self, Step};
+use better_clone::blueprint::{self, Requirement, Step};
 
 #[test]
 fn parses_sample_blueprint() {
@@ -50,6 +50,44 @@ command = "echo hello"
             optional: false,
         }]
     );
+}
+
+#[test]
+fn parses_requirements_and_verify_step() {
+    let plan = blueprint::parse(
+        r#"
+repo = "github.com/example/web-app"
+
+requirements = [
+    { tool = "cargo" },
+    { tool = "git", min_version = "2.0.0" },
+    { tool = "git", min_version = "2.0.0" },
+]
+
+[[steps]]
+type = "verify"
+"#,
+    )
+    .unwrap();
+
+    assert_eq!(
+        plan.requirements,
+        vec![
+            Requirement {
+                tool: "cargo".to_string(),
+                min_version: None,
+            },
+            Requirement {
+                tool: "git".to_string(),
+                min_version: Some("2.0.0".to_string()),
+            },
+            Requirement {
+                tool: "git".to_string(),
+                min_version: Some("2.0.0".to_string()),
+            },
+        ]
+    );
+    assert_eq!(plan.steps, vec![Step::Verify]);
 }
 
 #[test]

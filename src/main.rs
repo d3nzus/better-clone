@@ -81,7 +81,9 @@ fn run_plan(plan: Plan) -> ExitCode {
     match better_clone::ui::confirm_plan(&plan) {
         Ok(true) => match better_clone::executor::execute(plan) {
             Ok(()) => {
-                println!("Clone completed successfully.");
+                println!(
+                    "Clone and setup completed successfully. Thank you for using better-clone."
+                );
                 ExitCode::SUCCESS
             }
             Err(err) => {
