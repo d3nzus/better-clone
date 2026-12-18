@@ -34,18 +34,14 @@ fn is_newer(remote: &str, current: &str) -> bool {
     }
 }
 
-/// Returns true when the running binary is outdated and the command should be blocked.
-pub fn check_for_update() -> bool {
+/// Returns the latest version when the running binary is outdated.
+pub fn check_for_update() -> Option<String> {
     let current = env!("CARGO_PKG_VERSION");
-    let Some(latest) = crate::source::supabase::latest_version() else {
-        return false;
-    };
+    let latest = crate::source::supabase::latest_version()?;
     if !is_newer(&latest, current) {
-        return false;
+        return None;
     }
-    eprintln!("A new version is available: {latest} (you have {current})");
-    eprintln!("Run `better-clone update` to update.");
-    true
+    Some(latest)
 }
 
 #[cfg(windows)]
@@ -65,12 +61,15 @@ pub fn cleanup_old_binary() {
 
 pub fn run_update() -> ExitCode {
     let current = env!("CARGO_PKG_VERSION");
+    let check_status = crate::ui::start_activity("Checking for updates…");
     let Some(latest) = crate::source::supabase::latest_version() else {
+        check_status.clear();
         eprintln!("error: could not check the latest version");
         return ExitCode::from(1);
     };
+    check_status.finish_with("Checked for updates");
     if !is_newer(&latest, current) {
-        println!("Already up to date ({current}).");
+        crate::ui::print_status(&format!("Already up to date ({current})"));
         return ExitCode::SUCCESS;
     }
 
@@ -101,10 +100,11 @@ pub fn run_update() -> ExitCode {
     };
     let url = format!("https://github.com/{REPO}/releases/download/{tag}/{asset}");
     let tmp = dir.join(format!(".download-{asset}"));
-    println!("Downloading {latest}...");
+    let download_status = crate::ui::start_activity(&format!("Downloading {latest}…"));
     let response = match ureq::get(&url).call() {
         Ok(response) => response,
         Err(err) => {
+            download_status.clear();
             eprintln!("error: failed to download {url}: {err}");
             return ExitCode::from(1);
         }
@@ -112,6 +112,7 @@ pub fn run_update() -> ExitCode {
     let mut file = match fs::File::create(&tmp) {
         Ok(file) => file,
         Err(err) => {
+            download_status.clear();
             eprintln!("error: failed to create {}: {err}", tmp.display());
             return ExitCode::from(1);
         }
@@ -119,11 +120,13 @@ pub fn run_update() -> ExitCode {
     if let Err(err) =
         std::io::copy(&mut response.into_reader(), &mut file).and_then(|_| file.flush())
     {
+        download_status.clear();
         let _ = fs::remove_file(&tmp);
         eprintln!("error: failed to save update: {err}");
         return ExitCode::from(1);
     }
     drop(file);
+    download_status.finish_with(&format!("Downloaded {latest}"));
 
     #[cfg(unix)]
     {
@@ -135,11 +138,14 @@ pub fn run_update() -> ExitCode {
         }
     }
 
+    let verify_status = crate::ui::start_activity("Verifying downloaded binary…");
     if let Err(err) = verify_downloaded_version(&tmp, &latest) {
+        verify_status.clear();
         let _ = fs::remove_file(&tmp);
         eprintln!("error: {err}");
         return ExitCode::from(1);
     }
+    verify_status.finish_with("Verified downloaded binary");
 
     if let Err(err) = replace_binary(&exe, &tmp) {
         let _ = fs::remove_file(&tmp);
@@ -147,7 +153,7 @@ pub fn run_update() -> ExitCode {
         return ExitCode::from(1);
     }
 
-    println!("Updated to {latest}.");
+    crate::ui::print_status(&format!("Updated to {latest}"));
     ExitCode::SUCCESS
 }
 

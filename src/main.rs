@@ -18,9 +18,14 @@ fn main() -> ExitCode {
         Ok(better_clone::cli::Command::Update) => better_clone::update::run_update(),
         Ok(better_clone::cli::Command::Run(cli)) => {
             let update_status = better_clone::ui::start_activity("Checking for updates…");
-            let outdated = better_clone::update::check_for_update();
-            update_status.clear();
-            if outdated {
+            let pending_update = better_clone::update::check_for_update();
+            update_status.finish_with("Checked for updates");
+            if let Some(latest) = pending_update {
+                eprintln!(
+                    "A new version is available: {latest} (you have {})",
+                    env!("CARGO_PKG_VERSION")
+                );
+                eprintln!("Run `better-clone update` to update.");
                 return ExitCode::from(1);
             }
             match better_clone::repo_ref::RepoRef::parse(&cli.link) {
