@@ -53,7 +53,10 @@ mod tests {
 
     #[test]
     fn extracts_clone_directory_name() {
-        assert_eq!(clone_dir("https://github.com/example/web-app.git"), "web-app");
+        assert_eq!(
+            clone_dir("https://github.com/example/web-app.git"),
+            "web-app"
+        );
         assert_eq!(clone_dir("https://github.com/example/web-app/"), "web-app");
         assert_eq!(clone_dir("git@github.com:example/web-app.git"), "web-app");
         assert_eq!(clone_dir("git@github.com:web-app.git"), "web-app");
