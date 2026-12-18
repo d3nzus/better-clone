@@ -16,7 +16,7 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 | Parsing | `blueprint.rs` | Deserialize TOML into `Blueprint`, convert to `Plan` |
 | Preview | `plan.rs` | Render a human-readable preview of a `Plan` |
 | Approval | `ui.rs` | Print preview and ask `Continue? [y/N]` |
-| Execution | `executor.rs` | Run steps in order |
+| Execution | `executor/` | Run steps in order |
 
 ## Blueprint lookup (`src/source/`)
 
@@ -31,9 +31,9 @@ Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Err(String)`
 ## Data model
 
 - `RepoRef` — validated repository identity; provides `slug()`, `web_url()`, `clone_url()`.
-- `Blueprint` — parsed TOML document (`schema`, `repo`, `commit`, `meta`, `steps`).
-- `Plan` — executable form (`repo`, `commit`, `steps`); created by `Blueprint::into_plan`.
-- `Step` — tagged enum (`clone`, `install`, `copy_file`, `docker_build`, `run`).
+- `Blueprint` — parsed TOML document (`schema`, `repo`, `commit`, `requirements`, `meta`, `steps`).
+- `Plan` — executable form (`repo`, `commit`, `requirements`, `steps`); created by `Blueprint::into_plan`.
+- `Step` — tagged enum (`clone`, `verify`, `install`, `copy_file`, `docker_build`, `run`).
 
 `Blueprint` owns the format; `Plan` is the unit passed to preview and executor.
 
@@ -41,7 +41,7 @@ Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Err(String)`
 
 Nothing runs before the user approves the preview. Inputs are normalized by `RepoRef` before use, and the executor invokes `git clone` via `Command` arguments rather than a shell.
 
-Today only `Step::Clone` does work; other step variants are accepted by the parser and preview but skipped by `executor.rs`.
+Today `Step::Clone`, `Step::Verify`, `Step::Install`, and `Step::CopyFile` execute. After `clone`, the executor changes the process working directory into the cloned repository, so `copy_file` paths resolve inside it. `Step::DockerBuild` and `Step::Run` are accepted by the parser and preview but skipped by the executor.
 
 ## Planned modules
 

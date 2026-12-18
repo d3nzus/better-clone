@@ -10,9 +10,17 @@ fn parses_sample_blueprint() {
         Some("a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2")
     );
     assert_eq!(
+        plan.requirements,
+        vec![Requirement {
+            tool: "node".to_string(),
+            min_version: Some("22".to_string()),
+        }]
+    );
+    assert_eq!(
         plan.steps,
         vec![
             Step::Clone,
+            Step::Verify,
             Step::Install,
             Step::CopyFile {
                 from: ".env.example".to_string(),

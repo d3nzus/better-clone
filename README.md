@@ -22,7 +22,23 @@ Setting up a project you just cloned usually means copying commands from a READM
 
 
 
-> **Early prototype.** The clone workflow works end to end. Dependency installs and file copying are not built yet. See [Status](docs/status.md).
+> **Early prototype.** The clone workflow works end to end. Docker build and custom run steps are not built yet. See [Status](docs/status.md).
+
+## Tech Stack
+
+<p align="center">
+  <img alt="Rust" src="https://img.shields.io/badge/Rust-2024-000000?style=flat-square&logo=rust&logoColor=white" />
+  <img alt="Cargo" src="https://img.shields.io/badge/Cargo-1.85+-000000?style=flat-square&logo=rust&logoColor=white" />
+  <img alt="TOML" src="https://img.shields.io/badge/TOML-blueprints-9C4121?style=flat-square&logo=toml&logoColor=white" />
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-registry-3FCF8E?style=flat-square&logo=supabase&logoColor=white" />
+</p>
+
+<p align="center">
+  <img alt="serde" src="https://img.shields.io/badge/serde-serialization-DEA584?style=flat-square" />
+  <img alt="ureq" src="https://img.shields.io/badge/ureq-HTTP_client-4A90D9?style=flat-square" />
+  <img alt="indicatif" src="https://img.shields.io/badge/indicatif-cli_progress-E8A33D?style=flat-square" />
+  <img alt="pico-args" src="https://img.shields.io/badge/pico--args-argument_parsing-8B949E?style=flat-square" />
+</p>
 
 ## Installation
 
@@ -65,6 +81,10 @@ schema = 1
 repo = "github.com/example/web-app"
 commit = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
 
+requirements = [
+    { tool = "node", min_version = "22" },
+]
+
 [meta]
 description = "Sample"
 
@@ -72,8 +92,10 @@ description = "Sample"
 type = "clone"
 
 [[steps]]
+type = "verify"
+
+[[steps]]
 type = "install"
-manager = "npm"
 
 [[steps]]
 type = "copy_file"
@@ -94,9 +116,10 @@ command = "echo hello"
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `schema` | yes | Blueprint format version |
+| `schema` | no | Blueprint format version |
 | `repo` | yes | Repository the blueprint is for |
-| `commit` | no | Commit to pin the blueprint to |
+| `commit` | no | Commit the blueprint is pinned to (not yet checked out by the executor) |
+| `requirements` | no | Tools required by the project (`tool`, optional `min_version`) |
 | `meta` | no | Extra information, such as `description` |
 | `steps` | yes | Ordered list of steps |
 
@@ -104,8 +127,9 @@ command = "echo hello"
 
 | Type | Fields | Runs today? |
 | --- | --- | --- |
-| `clone` | Uses the top-level `repo` and optional `commit` | Yes |
-| `install` | `manager` | Not yet |
+| `clone` | None; uses the top-level `repo` | Yes |
+| `verify` | None; verifies `requirements` and installs missing or outdated tools | Yes |
+| `install` | None; installs every tool in `requirements` | Yes |
 | `copy_file` | `from`, `to` | Yes |
 | `docker_build` | `tag`, optional `optional` | Not yet |
 | `run` | `command`, optional `optional` | Not yet |
@@ -120,11 +144,11 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 1. `cli.rs` reads the command-line arguments.
 2. `repo_ref.rs` validates and normalizes the GitHub link.
-3. `source/` looks for a blueprint in the repo, then Supabase, or builds a default one.
+3. `source/` looks for a blueprint in the repo, then database, or builds a default one.
 4. `blueprint.rs` parses the TOML into a `Plan`.
 5. `plan.rs` creates the human-readable preview.
 6. `ui.rs` asks for approval.
-7. `executor.rs` runs the approved steps in order.
+7. `executor/` runs the approved steps in order.
 
 ## Project layout
 
@@ -139,13 +163,21 @@ src/
 │   ├── mod.rs           # Blueprint lookup flow
 │   ├── blueprint_helper.rs  # Default blueprint generation
 │   ├── in_repo.rs       # In-repo source (stub)
-│   └── supabase.rs      # Supabase blueprint lookup
+│   └── supabase.rs      # Database blueprint lookup and syntax tables
 ├── plan.rs              # Plan and preview text
 ├── ui.rs                # Approval prompt and terminal helpers
-├── executor.rs          # Step execution
-├── detect.rs            # Planned: suggest steps for repos
-├── trust.rs             # Planned: hash and signature checks
-└── error.rs             # Planned: shared error types
+├── executor/
+│   ├── mod.rs           # Step execution loop
+│   ├── clone.rs         # git clone step
+│   ├── copy_file.rs     # copy_file step
+│   ├── install.rs       # Dependency installation
+│   ├── verify.rs        # Dependency version checks
+│   └── command.rs       # Command template rendering
+├── config.rs            # Platform detection
+├── update.rs            # Self-update handling
+├── detect.rs            # Planned: suggest steps for repos (stub)
+├── trust.rs             # Planned: hash and signature checks (stub)
+└── error.rs             # Planned: shared error types (stub)
 tests/
 ```
 

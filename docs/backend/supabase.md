@@ -9,3 +9,9 @@ Blueprints are stored in the `blueprints` table and queried through the Supabase
 - Fields used: `blueprint-string`, `trustworthy`.
 
 If no row matches, lookup returns `NotFound`. If the matched row has `trustworthy = false`, lookup fails with `Found blueprint is not trustworthy.`.
+
+Other tables queried by the same REST client:
+
+- `app_config` — `key = 'latest_version'` returns `value`, used by update checks.
+- `version_syntax` — `tool` returns `syntax`, used by dependency verification.
+- `install_syntax` — `tool` and `platform` return `syntax`, used by dependency installation.

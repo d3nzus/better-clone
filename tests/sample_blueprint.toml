@@ -2,11 +2,18 @@ schema = 1
 repo = "github.com/example/web-app"
 commit = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
 
+requirements = [
+    { tool = "node", min_version = "22" },
+]
+
 [meta]
 description = "Sample"
 
 [[steps]]
 type = "clone"
+
+[[steps]]
+type = "verify"
 
 [[steps]]
 type = "install"

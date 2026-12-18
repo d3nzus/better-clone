@@ -1,6 +1,6 @@
 # Blueprint Parser
 
-`src/blueprint.rs` deserializes a TOML blueprint into a `Blueprint` and converts it into a `Plan`. Parsing is lenient on optional fields and strict on the schema shape.
+`src/blueprint.rs` deserializes a TOML blueprint into a `Blueprint` and converts it into a `Plan`. Parsing is lenient on optional and unknown fields, and strict on known field types and step types.
 
 ## Entry points
 
@@ -9,7 +9,7 @@ pub fn parse(input: &str) -> Result<Plan, String> = Blueprint::parse(input).map(
 ```
 
 - `Blueprint::parse(&str) -> Result<Blueprint, String>` — TOML deserialization only.
-- `Blueprint::into_plan(self) -> Plan` — drops `schema` and `meta`, keeps `repo`, `commit`, `steps`.
+- `Blueprint::into_plan(self) -> Plan` — drops `schema` and `meta`, keeps `repo`, `commit`, `requirements`, `steps`.
 
 ## Schema
 
@@ -18,13 +18,18 @@ schema = 1                      # optional, u32
 repo = "github.com/owner/repo"  # required
 commit = "abc123..."            # optional
 meta = { description = "..." }  # optional
+requirements = [
+    { tool = "node", min_version = "22" },  # min_version optional
+]
 
 [[steps]]
 type = "clone"
 
 [[steps]]
+type = "verify"
+
+[[steps]]
 type = "install"
-manager = "npm"
 
 [[steps]]
 type = "copy_file"
@@ -44,16 +49,18 @@ optional = false                # optional, default false
 
 ## Types
 
-- `Blueprint { schema: Option<u32>, repo: String, commit: Option<String>, meta: Meta, steps: Vec<Step> }`
+- `Blueprint { schema: Option<u32>, repo: String, commit: Option<String>, requirements: Vec<Requirement>, meta: Meta, steps: Vec<Step> }`
+- `Requirement { tool: String, min_version: Option<String> }`
 - `Meta { description: Option<String> }` — defaults to empty.
 - `Step` — internally tagged enum via `type`, with `snake_case` names:
   - `clone` — no fields
-  - `install { manager }`
+  - `verify` — no fields
+  - `install` — no fields
   - `copy_file { from, to }`
   - `docker_build { tag, optional = false }`
   - `run { command, optional = false }`
 
-Optional fields use `#[serde(default)]`. Unknown `type` values and unknown fields fail deserialization. Map `toml` errors to `invalid blueprint: <err>`.
+Optional fields use `#[serde(default)]`. Unknown `type` values and malformed known fields fail deserialization; unknown fields are ignored. Map `toml` errors to `invalid blueprint: <err>`.
 
 ## Validation status
 
@@ -65,5 +72,5 @@ Tests live in `tests/blueprint.rs`; the canonical sample is `tests/sample_bluepr
 
 1. Add a variant to `Step` with its fields and serde defaults.
 2. Handle it in `Plan::describe_step` (`src/plan.rs`) for the preview.
-3. Handle it in `executor.rs` (or leave it as a no-op until implemented).
+3. Handle it in `executor/mod.rs` (and a new submodule if needed), or leave it as a no-op until implemented.
 4. Update tests, `tests/sample_blueprint.toml`, README, and this doc.
