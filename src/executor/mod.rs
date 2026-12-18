@@ -1,6 +1,7 @@
 // runs steps
 mod clone;
 mod command;
+mod copy_file;
 mod install;
 mod verify;
 
@@ -8,13 +9,18 @@ use crate::blueprint::Step;
 use crate::plan::Plan;
 use crate::ui;
 use clone::{clone_repo, clone_url};
+use copy_file::copy_file;
 pub use install::install_dependency;
 pub use verify::verify_dependencies;
 
 pub fn execute(plan: Plan) -> Result<(), String> {
     for step in &plan.steps {
         match step {
-            Step::Clone => clone_repo(&clone_url(&plan.repo))?,
+            Step::Clone => {
+                let dir = clone_repo(&clone_url(&plan.repo))?;
+                std::env::set_current_dir(&dir)
+                    .map_err(|err| format!("failed to enter cloned repository {dir}: {err}"))?;
+            }
             Step::Verify => {
                 for requirement in &plan.requirements {
                     let tool = &requirement.tool;
@@ -39,7 +45,12 @@ pub fn execute(plan: Plan) -> Result<(), String> {
                     status.finish_with(&message);
                 }
             }
-            Step::CopyFile { .. } | Step::DockerBuild { .. } | Step::Run { .. } => {}
+            Step::CopyFile { from, to } => {
+                let status = ui::start_activity(&format!("Copying {from} into {to}…"));
+                let message = copy_file(from, to)?;
+                status.finish_with(&message);
+            }
+            Step::DockerBuild { .. } | Step::Run { .. } => {}
         }
     }
 

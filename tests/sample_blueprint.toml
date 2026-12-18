@@ -15,7 +15,6 @@ type = "install"
 type = "copy_file"
 from = ".env.example"
 to = ".env"
-overwrite = false
 
 [[steps]]
 type = "docker_build"

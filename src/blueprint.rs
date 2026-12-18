@@ -39,8 +39,6 @@ pub enum Step {
     CopyFile {
         from: String,
         to: String,
-        #[serde(default)]
-        overwrite: bool,
     },
     DockerBuild {
         tag: String,

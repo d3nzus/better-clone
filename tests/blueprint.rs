@@ -17,7 +17,6 @@ fn parses_sample_blueprint() {
             Step::CopyFile {
                 from: ".env.example".to_string(),
                 to: ".env".to_string(),
-                overwrite: false,
             },
             Step::DockerBuild {
                 tag: "web-app:dev".to_string(),

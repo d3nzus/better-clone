@@ -8,10 +8,21 @@ pub(super) fn clone_url(repo: &str) -> String {
     }
 }
 
-pub(super) fn clone_repo(repo: &str) -> Result<(), String> {
+pub(super) fn clone_dir(repo: &str) -> &str {
+    let segment = repo
+        .trim_end_matches('/')
+        .rsplit('/')
+        .next()
+        .unwrap_or(repo);
+    segment.strip_suffix(".git").unwrap_or(segment)
+}
+
+pub(super) fn clone_repo(repo: &str) -> Result<String, String> {
+    let dir = clone_dir(repo);
     let status = Command::new("git")
         .arg("clone")
         .arg(repo)
+        .arg(dir)
         .status()
         .map_err(|err| format!("failed to run git clone {repo}: {err}"))?;
 
@@ -19,7 +30,7 @@ pub(super) fn clone_repo(repo: &str) -> Result<(), String> {
         return Err(format!("git clone {repo} failed with {status}"));
     }
 
-    Ok(())
+    Ok(dir.to_string())
 }
 
 #[cfg(test)]

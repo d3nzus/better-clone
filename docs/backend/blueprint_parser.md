@@ -30,7 +30,6 @@ manager = "npm"
 type = "copy_file"
 from = ".env.example"
 to = ".env"
-overwrite = false               # optional, default false
 
 [[steps]]
 type = "docker_build"
@@ -50,7 +49,7 @@ optional = false                # optional, default false
 - `Step` — internally tagged enum via `type`, with `snake_case` names:
   - `clone` — no fields
   - `install { manager }`
-  - `copy_file { from, to, overwrite = false }`
+  - `copy_file { from, to }`
   - `docker_build { tag, optional = false }`
   - `run { command, optional = false }`
 

@@ -79,7 +79,6 @@ manager = "npm"
 type = "copy_file"
 from = ".env.example"
 to = ".env"
-overwrite = false
 
 [[steps]]
 type = "docker_build"
@@ -107,7 +106,7 @@ command = "echo hello"
 | --- | --- | --- |
 | `clone` | Uses the top-level `repo` and optional `commit` | Yes |
 | `install` | `manager` | Not yet |
-| `copy_file` | `from`, `to`, optional `overwrite` | Not yet |
+| `copy_file` | `from`, `to` | Yes |
 | `docker_build` | `tag`, optional `optional` | Not yet |
 | `run` | `command`, optional `optional` | Not yet |
 
