@@ -104,6 +104,14 @@ impl Status {
         self.printed = true;
     }
 
+    pub fn finish_with(mut self, message: &str) {
+        if let Some(spinner) = self.spinner.take() {
+            spinner.finish_and_clear();
+        }
+        print_status(message);
+        self.printed = true;
+    }
+
     pub fn clear(mut self) {
         if let Some(spinner) = self.spinner.take() {
             spinner.finish_and_clear();

@@ -41,7 +41,6 @@ fn preview_handles_remaining_steps_and_missing_commit() {
             Step::CopyFile {
                 from: ".env.example".to_string(),
                 to: ".env".to_string(),
-                overwrite: false,
             },
             Step::DockerBuild {
                 tag: "web-app:dev".to_string(),

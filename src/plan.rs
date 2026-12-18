@@ -56,7 +56,7 @@ impl Plan {
                     "verify dependencies and install if necessary ({dependencies})"
                 ))
             }
-            Step::CopyFile { from, to, .. } => Some(format!("copy {from} to {to}")),
+            Step::CopyFile { from, to } => Some(format!("copy {from} to {to}")),
             Step::DockerBuild { tag, .. } => Some(format!("build docker image {tag}")),
             Step::Run { command, .. } => Some(format!("run: {command}        [high risk]")),
         }
