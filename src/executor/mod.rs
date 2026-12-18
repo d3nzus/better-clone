@@ -1,10 +1,13 @@
 // runs steps
 mod clone;
+mod command;
+mod install;
 mod verify;
 
 use crate::blueprint::Step;
 use crate::plan::Plan;
 use clone::{clone_repo, clone_url};
+pub use install::install_dependency;
 pub use verify::verify_dependencies;
 
 pub fn execute(plan: Plan) -> Result<(), String> {
@@ -13,13 +16,25 @@ pub fn execute(plan: Plan) -> Result<(), String> {
             Step::Clone => clone_repo(&clone_url(&plan.repo))?,
             Step::Verify => {
                 for requirement in &plan.requirements {
-                    verify_dependencies(&requirement.tool, requirement.min_version.as_deref())?;
+                    let tool = &requirement.tool;
+                    let min_version = requirement.min_version.as_deref();
+                    match verify_dependencies(tool, min_version) {
+                        Ok(message) => println!("{message}"),
+                        Err(_) => {
+                            let message = install_dependency(tool, min_version)?;
+                            println!("{message}");
+                        }
+                    }
                 }
             }
-            Step::Install { .. }
-            | Step::CopyFile { .. }
-            | Step::DockerBuild { .. }
-            | Step::Run { .. } => {}
+            Step::Install => {
+                for requirement in &plan.requirements {
+                    let message =
+                        install_dependency(&requirement.tool, requirement.min_version.as_deref())?;
+                    println!("{message}");
+                }
+            }
+            Step::CopyFile { .. } | Step::DockerBuild { .. } | Step::Run { .. } => {}
         }
     }
 

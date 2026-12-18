@@ -10,7 +10,6 @@ type = "clone"
 
 [[steps]]
 type = "install"
-manager = "npm"
 
 [[steps]]
 type = "copy_file"

@@ -38,7 +38,7 @@ impl Plan {
                 Some(commit) => format!("clone {} at {commit}", self.repo),
                 None => format!("clone {}", self.repo),
             }),
-            Step::Install { manager } => Some(format!("install dependencies with {manager}")),
+            Step::Install => Some("install dependencies".to_string()),
             Step::Verify => {
                 if self.requirements.is_empty() {
                     return None;

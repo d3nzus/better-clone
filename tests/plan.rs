@@ -9,9 +9,7 @@ fn generates_preview_matching_sample() {
         requirements: vec![],
         steps: vec![
             Step::Clone,
-            Step::Install {
-                manager: "cargo".to_string(),
-            },
+            Step::Install,
             Step::Run {
                 command: "./scripts/gen-config.sh".to_string(),
                 optional: false,
@@ -26,7 +24,7 @@ Blueprint loaded.
 
 better-clone will:
     1. clone github.com/example/cli-tool at 0123456
-    2. install dependencies with cargo
+    2. install dependencies
     3. run: ./scripts/gen-config.sh        [high risk]
 "
     );
@@ -84,13 +82,7 @@ fn preview_summarizes_requirements_in_verify_step() {
                 min_version: None,
             },
         ],
-        steps: vec![
-            Step::Clone,
-            Step::Verify,
-            Step::Install {
-                manager: "pnpm".to_string(),
-            },
-        ],
+        steps: vec![Step::Clone, Step::Verify, Step::Install],
     };
 
     assert_eq!(
@@ -101,7 +93,7 @@ Blueprint loaded.
 better-clone will:
     1. clone github.com/example/web-app
     2. verify dependencies and install if necessary (node 22, pnpm 10, docker)
-    3. install dependencies with pnpm
+    3. install dependencies
 "
     );
 }
@@ -112,13 +104,7 @@ fn preview_hides_verify_step_without_requirements() {
         repo: "github.com/example/web-app".to_string(),
         commit: None,
         requirements: vec![],
-        steps: vec![
-            Step::Clone,
-            Step::Verify,
-            Step::Install {
-                manager: "pnpm".to_string(),
-            },
-        ],
+        steps: vec![Step::Clone, Step::Verify, Step::Install],
     };
 
     assert_eq!(
@@ -128,7 +114,7 @@ Blueprint loaded.
 
 better-clone will:
     1. clone github.com/example/web-app
-    2. install dependencies with pnpm
+    2. install dependencies
 "
     );
 }

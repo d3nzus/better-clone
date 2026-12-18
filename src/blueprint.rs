@@ -34,9 +34,7 @@ pub struct Meta {
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Step {
     Clone,
-    Install {
-        manager: String,
-    },
+    Install,
     Verify,
     CopyFile {
         from: String,

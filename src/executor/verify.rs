@@ -1,22 +1,22 @@
 use std::process::Command;
 
+use super::command::render_command;
 use crate::source::supabase::version_syntax;
 
-pub fn verify_dependencies(tool: &str, min_version: Option<&str>) -> Result<(), String> {
-    let syntax = version_syntax(tool).unwrap_or_else(|| "--version".to_string());
-    let output = Command::new(tool)
-        .arg(syntax)
+pub fn verify_dependencies(tool: &str, min_version: Option<&str>) -> Result<String, String> {
+    let template = version_syntax(tool).unwrap_or_else(|| "{tool} --version".to_string());
+    let parts = render_command(&template, tool);
+    let not_found = || match min_version {
+        Some(version) => format!("{tool} {version} not found"),
+        None => format!("{tool} not found"),
+    };
+    let (program, args) = parts.split_first().ok_or_else(not_found)?;
+    let output = Command::new(program)
+        .args(args)
         .output()
         .ok()
         .filter(|output| output.status.success())
-        .ok_or_else(|| match min_version {
-            Some(version) => format!("{tool} {version} not found"),
-            None => format!("{tool} not found"),
-        })?;
-
-    let Some(min_version) = min_version else {
-        return Ok(());
-    };
+        .ok_or_else(not_found)?;
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
@@ -26,18 +26,38 @@ pub fn verify_dependencies(tool: &str, min_version: Option<&str>) -> Result<(), 
         stdout.into_owned()
     };
 
-    let installed_version = output_text
-        .split_whitespace()
-        .find_map(parse_version)
-        .ok_or_else(|| format!("{tool} not the right version"))?;
-    let required_version =
-        parse_version(min_version).ok_or_else(|| format!("{tool} not the right version"))?;
+    let installed_version = output_text.split_whitespace().find_map(parse_version);
 
-    if !version_at_least(&installed_version, &required_version) {
-        return Err(format!("{tool} not the right version"));
+    if let Some(min_version) = min_version {
+        let installed_version =
+            installed_version.ok_or_else(|| format!("{tool} not the right version"))?;
+        let required_version =
+            parse_version(min_version).ok_or_else(|| format!("{tool} not the right version"))?;
+
+        if !version_at_least(&installed_version, &required_version) {
+            return Err(format!("{tool} not the right version"));
+        }
+
+        Ok(format!(
+            "verified {tool} {}",
+            format_version(&installed_version)
+        ))
+    } else if let Some(installed_version) = installed_version {
+        Ok(format!(
+            "verified {tool} {}",
+            format_version(&installed_version)
+        ))
+    } else {
+        Ok(format!("verified {tool}"))
     }
+}
 
-    Ok(())
+fn format_version(version: &[u64]) -> String {
+    version
+        .iter()
+        .map(u64::to_string)
+        .collect::<Vec<_>>()
+        .join(".")
 }
 
 fn parse_version(input: &str) -> Option<Vec<u64>> {
@@ -102,11 +122,14 @@ mod tests {
 
     #[test]
     fn verifies_installed_tool_and_reports_missing_or_outdated() {
-        assert!(verify_dependencies("git", Some("0.0.1")).is_ok());
-        assert!(verify_dependencies("cargo", Some("0.1.0")).is_ok());
+        let output = verify_dependencies("git", Some("0.0.1")).unwrap();
+        assert!(output.starts_with("verified git "), "{output}");
+        let output = verify_dependencies("cargo", Some("0.1.0")).unwrap();
+        assert!(output.starts_with("verified cargo "), "{output}");
         assert!(verify_dependencies("cargo", Some("1.100")).is_ok());
         assert!(verify_dependencies("node", Some("22")).is_ok());
-        assert!(verify_dependencies("git", None).is_ok());
+        let output = verify_dependencies("git", None).unwrap();
+        assert!(output.starts_with("verified git"), "{output}");
         assert_eq!(
             verify_dependencies("definitely-not-a-real-tool", Some("1.0.0")).unwrap_err(),
             "definitely-not-a-real-tool 1.0.0 not found"

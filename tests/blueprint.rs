@@ -13,9 +13,7 @@ fn parses_sample_blueprint() {
         plan.steps,
         vec![
             Step::Clone,
-            Step::Install {
-                manager: "npm".to_string(),
-            },
+            Step::Install,
             Step::CopyFile {
                 from: ".env.example".to_string(),
                 to: ".env".to_string(),
