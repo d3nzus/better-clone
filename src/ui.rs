@@ -24,6 +24,19 @@ pub fn print_status(message: &str) {
     );
 }
 
+pub fn print_warning(message: &str) {
+    let mut out = anstream::stdout().lock();
+    let _ = writeln!(
+        out,
+        "{}!{} {}{}{}",
+        ACCENT.render(),
+        ACCENT.render_reset(),
+        MUTED.render(),
+        message,
+        MUTED.render_reset()
+    );
+}
+
 fn colors_enabled() -> bool {
     std::env::var_os("NO_COLOR").is_none_or(|value| value.is_empty())
         && std::env::var("TERM").map_or(true, |term| term != "dumb")
@@ -130,6 +143,7 @@ impl Drop for Status {
 
 pub fn print_plan_preview(plan: &Plan) {
     let mut out = anstream::stdout().lock();
+    let _ = writeln!(out);
     let _ = writeln!(
         out,
         "{}better-clone will:{}",

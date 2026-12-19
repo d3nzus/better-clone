@@ -19,7 +19,7 @@ fn main() -> ExitCode {
         Ok(better_clone::cli::Command::Run(cli)) => {
             let update_status = better_clone::ui::start_activity("Checking for updates…");
             let pending_update = better_clone::update::check_for_update();
-            update_status.finish_with("Checked for updates");
+            update_status.finish_with("You're on the latest version.");
             if let Some(latest) = pending_update {
                 eprintln!(
                     "A new version is available: {latest} (you have {})",

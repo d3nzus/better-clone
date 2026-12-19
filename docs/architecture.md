@@ -26,7 +26,7 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table; rejects rows where `trustworthy` is false
 3. **Default** (`blueprint_helper.rs`) — generates a minimal `clone`-only blueprint
 
-Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Err(String)`). Sources are checked in order and the first `Found` wins immediately. If no source has a blueprint, errors from any failing sources are reported together; if there are no errors, the default blueprint is generated in memory and goes through the same parser. Sending generated blueprints back to Supabase is a TODO.
+Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Err(String)`). Sources are checked in order and the first `Found` wins immediately. If no source has a blueprint, errors from any failing sources are reported together; if there are no errors, the CLI warns that no blueprint was found, generates the default blueprint in memory, and passes it through the same parser. Sending generated blueprints back to Supabase is a TODO.
 
 ## Data model
 

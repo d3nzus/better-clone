@@ -140,7 +140,7 @@ command = "echo hello"
 | `docker_build` | `tag`, optional `optional` | Not yet |
 | `run` | `command`, optional `optional` | Not yet |
 
-When no blueprint is stored for a repository, `better-clone` builds a minimal one in memory with a single `clone` step and passes it through the same parser as any other blueprint.
+When no blueprint is found in the repository or registry, `better-clone` reports that no blueprint was found, falls back to a minimal default blueprint built in memory with a single `clone` step, and passes it through the same parser as any other blueprint.
 
 ## How it works
 

@@ -3,9 +3,9 @@ use pico_args::Arguments;
 
 pub const HELP: &str = "
 Usage:
-  better-clone <Repository Link>    Clone Repository
+  better-clone <Repository Link>    Clone repository
   better-clone update               Update to the latest version
-  better-clone -h, --help           View Help
+  better-clone -h, --help           View help
   better-clone -v, -V, --version    View version
 ";
 
