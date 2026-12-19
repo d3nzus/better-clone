@@ -35,10 +35,10 @@ impl Plan {
     pub(crate) fn describe_step(&self, step: &Step) -> Option<String> {
         match step {
             Step::Clone => Some(match &self.commit {
-                Some(commit) => format!("clone {} at {commit}", self.repo),
-                None => format!("clone {}", self.repo),
+                Some(commit) => format!("Clone {} at {commit}", self.repo),
+                None => format!("Clone {}", self.repo),
             }),
-            Step::Install => Some("install dependencies".to_string()),
+            Step::Install => Some("Install dependencies".to_string()),
             Step::Verify => {
                 if self.requirements.is_empty() {
                     return None;
@@ -53,12 +53,12 @@ impl Plan {
                     .collect::<Vec<_>>()
                     .join(", ");
                 Some(format!(
-                    "verify dependencies and install if necessary ({dependencies})"
+                    "Verify dependencies and install if necessary ({dependencies})"
                 ))
             }
-            Step::CopyFile { from, to } => Some(format!("copy {from} to {to}")),
-            Step::DockerBuild { tag, .. } => Some(format!("build docker image {tag}")),
-            Step::Run { command, .. } => Some(format!("run: {command}        [high risk]")),
+            Step::CopyFile { from, to } => Some(format!("Copy {from} to {to}")),
+            Step::DockerBuild { tag, .. } => Some(format!("Build docker image {tag}")),
+            Step::Run { command, .. } => Some(format!("Run: {command}        [high risk]")),
         }
     }
 }

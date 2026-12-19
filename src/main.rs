@@ -48,7 +48,7 @@ fn main() -> ExitCode {
                                 Some(better_clone::source::BlueprintOrigin::Supabase) => {
                                     "Blueprint loaded from registry"
                                 }
-                                _ => "Default blueprint loaded (clone only)",
+                                _ => "Blueprint not found. Default blueprint loaded (clone only)",
                             };
                             better_clone::ui::print_status(message);
                             match better_clone::blueprint::parse(&blueprint) {
