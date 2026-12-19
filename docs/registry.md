@@ -9,4 +9,4 @@ Repositories that currently have a blueprint stored in the Supabase `blueprints`
 | [vitejs/vite](https://github.com/vitejs/vite) | ViteJS | `pnpm` | No |
 | [expressjs/express](https://github.com/expressjs/express) | ExpressJS | `node` >= 18 | No |
 
-Only blueprints marked **Trustworthy** can be retrieved from the registry. Untrustworthy blueprints are rejected during lookup, so those repositories fall back to their in-repo `better-clone.toml` (if present) or the default blueprint.
+Only blueprints marked **Trustworthy** can be retrieved from the registry. Untrustworthy rows are ignored during lookup, so those repositories fall back to the default blueprint.

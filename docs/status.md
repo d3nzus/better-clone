@@ -10,7 +10,7 @@
 - [x] `install` step (installs every tool in `requirements`)
 - [x] `copy_file` step execution
 - [x] Default blueprint generated in memory when none is found
-- [x] Supabase blueprint lookup (rejects untrustworthy blueprints)
+- [x] Supabase blueprint lookup (falls back to default for untrustworthy blueprints)
 - [x] In-repo blueprint lookup (`better-clone.toml` on `main`, prioritized over the registry)
 
 **Not built yet**
