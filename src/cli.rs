@@ -4,7 +4,7 @@ use pico_args::Arguments;
 pub const HELP: &str = "
 Usage:
   better-clone <Repository Link>    Clone repository
-  better-clone update               Update to the latest version
+  better-clone -u, --update         Update to the latest version
   better-clone -h, --help           View help
   better-clone -v, -V, --version    View version
 ";
@@ -35,6 +35,10 @@ pub fn parse_from(mut args: Arguments) -> Result<Command, String> {
         return Ok(Command::Version);
     }
 
+    if args.contains(["-u", "--update"]) {
+        return Ok(Command::Update);
+    }
+
     let first = match args.opt_free_from_str::<String>() {
         Ok(Some(value)) => value,
         Ok(None) => return Err("missing required argument: <link>".to_string()),
@@ -46,10 +50,6 @@ pub fn parse_from(mut args: Arguments) -> Result<Command, String> {
             "unexpected argument: {}",
             leftover.to_string_lossy()
         ));
-    }
-
-    if first == "update" {
-        return Ok(Command::Update);
     }
 
     Ok(Command::Run(Cli { link: first }))

@@ -25,7 +25,7 @@ fn main() -> ExitCode {
                     "A new version is available: {latest} (you have {})",
                     env!("CARGO_PKG_VERSION")
                 );
-                eprintln!("Run `better-clone update` to update.");
+                eprintln!("Run `better-clone --update` to update.");
                 return ExitCode::from(1);
             }
             match better_clone::repo_ref::RepoRef::parse(&cli.link) {
@@ -33,14 +33,9 @@ fn main() -> ExitCode {
                     let search_status = better_clone::ui::start_status("Searching for blueprint…");
                     let (result, origin) =
                         better_clone::source::retrieve_blueprint_with_origin(&repo);
-                    search_status.finish();
+                    search_status.finish_with("Blueprint search completed.");
                     match result {
                         RetrieveResult::Found(blueprint) => {
-                            if origin == Some(better_clone::source::BlueprintOrigin::Supabase) {
-                                better_clone::ui::print_status(
-                                    "Trustworthy blueprint found in registry.",
-                                );
-                            }
                             let message = match origin {
                                 Some(better_clone::source::BlueprintOrigin::InRepo) => {
                                     "Blueprint loaded from repository"
@@ -48,7 +43,9 @@ fn main() -> ExitCode {
                                 Some(better_clone::source::BlueprintOrigin::Supabase) => {
                                     "Blueprint loaded from registry"
                                 }
-                                _ => "Blueprint not found. Default blueprint loaded (clone only)",
+                                _ => {
+                                    "Trustworthy blueprint not found. Default blueprint loaded (clone only)"
+                                }
                             };
                             better_clone::ui::print_status(message);
                             match better_clone::blueprint::parse(&blueprint) {

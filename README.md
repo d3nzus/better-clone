@@ -60,7 +60,7 @@ irm https://d3nzus.github.io/better-clone/install.ps1 | iex
 better-clone <github-link>
 better-clone --help
 better-clone --version
-better-clone update
+better-clone --update
 ```
 
 Accepted link formats:
