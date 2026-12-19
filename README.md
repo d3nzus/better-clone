@@ -72,6 +72,12 @@ Accepted link formats:
 | SCP-style SSH | `git@github.com:owner/repo.git` |
 | SSH URL | `ssh://git@github.com/owner/repo.git` |
 
+## Use your repo with better-clone
+
+If you want your repository to be usable by `better-clone`, add a `better-clone.toml` file to the root of your repository's `main` branch.
+
+`better-clone` checks for it automatically before looking in the registry, so an in-repo blueprint always takes priority. If the file exists and parses successfully, `better-clone` loads it directly from your repository instead of using the registry or the default blueprint.
+
 ## Blueprint format
 
 A blueprint is a TOML file that describes a repository and the steps to set it up. For a full example, see [`tests/sample_blueprint.toml`](tests/sample_blueprint.toml).
@@ -162,7 +168,7 @@ src/
 ├── source/
 │   ├── mod.rs           # Blueprint lookup flow
 │   ├── blueprint_helper.rs  # Default blueprint generation
-│   ├── in_repo.rs       # In-repo source (stub)
+│   ├── in_repo.rs       # In-repo blueprint lookup
 │   └── supabase.rs      # Database blueprint lookup and syntax tables
 ├── plan.rs              # Plan and preview text
 ├── ui.rs                # Approval prompt and terminal helpers

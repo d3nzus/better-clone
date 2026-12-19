@@ -22,7 +22,7 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 `retrieve_blueprint` checks sources in order:
 
-1. **In-repo** (`in_repo.rs`, currently stubbed as `NotFound`)
+1. **In-repo** (`in_repo.rs`) — fetches `better-clone.toml` from the root of the `main` branch (`https://raw.githubusercontent.com/<owner>/<repo>/main/better-clone.toml`); a `404` means not found
 2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table; rejects rows where `trustworthy` is false
 3. **Default** (`blueprint_helper.rs`) — generates a minimal `clone`-only blueprint
 
