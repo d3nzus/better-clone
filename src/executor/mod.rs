@@ -14,8 +14,6 @@ pub use install::install_dependency;
 pub use verify::verify_dependencies;
 
 pub fn execute(plan: Plan) -> Result<(), String> {
-    verify_requirements(&plan.requirements)?;
-
     for step in &plan.steps {
         match step {
             Step::Clone => {
@@ -23,6 +21,7 @@ pub fn execute(plan: Plan) -> Result<(), String> {
                 std::env::set_current_dir(&dir)
                     .map_err(|err| format!("failed to enter cloned repository {dir}: {err}"))?;
             }
+            Step::Verify => verify_requirements(&plan.requirements)?,
             Step::Install => {
                 for requirement in &plan.requirements {
                     let status = ui::start_activity(&format!("Installing {}…", requirement.tool));

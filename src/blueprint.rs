@@ -34,6 +34,7 @@ pub struct Meta {
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum Step {
     Clone,
+    Verify,
     Install,
     CopyFile {
         from: String,
@@ -59,15 +60,29 @@ impl Blueprint {
             validate_tool_name(&requirement.tool)
                 .map_err(|err| format!("invalid blueprint: {err}"))?;
         }
+        if blueprint
+            .steps
+            .iter()
+            .any(|step| matches!(step, Step::Verify))
+        {
+            return Err(
+                "invalid blueprint: explicit `verify` step is not allowed; add tools to `requirements` instead"
+                    .to_string(),
+            );
+        }
         Ok(blueprint)
     }
 
     pub fn into_plan(self) -> Plan {
+        let mut steps = self.steps;
+        if !self.requirements.is_empty() {
+            steps.insert(0, Step::Verify);
+        }
         Plan {
             repo: self.repo,
             commit: self.commit,
             requirements: self.requirements,
-            steps: self.steps,
+            steps,
         }
     }
 }

@@ -122,7 +122,7 @@ command = "echo hello"
 | `schema` | no | Blueprint format version |
 | `repo` | yes | Repository the blueprint is for |
 | `commit` | no | Commit the blueprint is pinned to (not yet checked out by the executor) |
-| `requirements` | no | Tools required by the project (`tool`, optional `min_version`); automatically verified and installed before any steps run |
+| `requirements` | no | Tools required by the project (`tool`, optional `min_version`); when non-empty, a `verify` step is added at the start of the plan to verify and install them |
 | `meta` | no | Extra information, such as `description` |
 | `steps` | yes | Ordered list of steps |
 

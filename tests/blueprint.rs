@@ -19,6 +19,7 @@ fn parses_sample_blueprint() {
     assert_eq!(
         plan.steps,
         vec![
+            Step::Verify,
             Step::Clone,
             Step::Install,
             Step::CopyFile {
@@ -91,7 +92,7 @@ type = "clone"
             },
         ]
     );
-    assert_eq!(plan.steps, vec![Step::Clone]);
+    assert_eq!(plan.steps, vec![Step::Verify, Step::Clone]);
 }
 
 #[test]

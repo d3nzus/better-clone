@@ -9,7 +9,7 @@ pub fn parse(input: &str) -> Result<Plan, String> = Blueprint::parse(input).map(
 ```
 
 - `Blueprint::parse(&str) -> Result<Blueprint, String>` — TOML deserialization only.
-- `Blueprint::into_plan(self) -> Plan` — drops `schema` and `meta`, keeps `repo`, `commit`, `requirements`, `steps`.
+- `Blueprint::into_plan(self) -> Plan` — drops `schema` and `meta`, keeps `repo`, `commit`, `requirements`, `steps`, and inserts a `Step::Verify` at the start of `steps` when `requirements` is non-empty.
 
 ## Schema
 
@@ -51,6 +51,7 @@ optional = false                # optional, default false
 - `Meta { description: Option<String> }` — defaults to empty.
 - `Step` — internally tagged enum via `type`, with `snake_case` names:
   - `clone` — no fields
+  - `verify` — no fields; internal plan step only, rejected in blueprint TOML
   - `install` — no fields
   - `copy_file { from, to }`
   - `docker_build { tag, optional = false }`
@@ -60,7 +61,7 @@ Optional fields use `#[serde(default)]`. Unknown `type` values and malformed kno
 
 ## Validation status
 
-Current checks are structural plus requirement tool-name validation: required fields, known step types, field types, and `requirements[].tool` must be a plain command name (no path separators, whitespace, or leading `.`/`-`) to prevent path-based command execution. Verification runs automatically before all steps when `requirements` is non-empty; there is no explicit `verify` step type. There is no semantic validation yet for non-empty `steps`, `schema` version support, `repo` matching the requested link, or `commit` format.
+Current checks are structural plus requirement tool-name validation: required fields, known step types, field types, and `requirements[].tool` must be a plain command name (no path separators, whitespace, or leading `.`/`-`) to prevent path-based command execution. Blueprints cannot declare an explicit `verify` step; when `requirements` is non-empty, conversion inserts `Step::Verify` at the start of the plan so it appears in the preview and runs before the other steps. There is no semantic validation yet for non-empty `steps`, `schema` version support, `repo` matching the requested link, or `commit` format.
 
 Tests live in `tests/blueprint.rs`; the canonical sample is `tests/sample_blueprint.toml`.
 

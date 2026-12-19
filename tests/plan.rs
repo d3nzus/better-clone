@@ -81,7 +81,7 @@ fn preview_verifies_requirements_before_steps() {
                 min_version: None,
             },
         ],
-        steps: vec![Step::Clone, Step::Install],
+        steps: vec![Step::Verify, Step::Clone, Step::Install],
     };
 
     assert_eq!(

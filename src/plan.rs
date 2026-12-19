@@ -12,16 +12,11 @@ pub struct Plan {
 impl Plan {
     pub fn generate_preview(&self) -> String {
         let mut preview = String::from("Blueprint loaded.\n\nbetter-clone will:\n");
-        let mut visible_steps: Vec<String> = Vec::new();
-
-        if let Some(verify) = self.describe_requirements() {
-            visible_steps.push(verify);
-        }
-        visible_steps.extend(
-            self.steps
-                .iter()
-                .filter_map(|step| self.describe_step(step)),
-        );
+        let visible_steps: Vec<String> = self
+            .steps
+            .iter()
+            .filter_map(|step| self.describe_step(step))
+            .collect();
 
         for (index, description) in visible_steps.iter().enumerate() {
             preview.push_str(&format!("    {}. {description}\n", index + 1));
@@ -43,6 +38,7 @@ impl Plan {
                 Some(commit) => format!("Clone {} at {commit}", self.repo),
                 None => format!("Clone {}", self.repo),
             }),
+            Step::Verify => self.describe_requirements(),
             Step::Install => Some("Install dependencies".to_string()),
             Step::CopyFile { from, to } => Some(format!("Copy {from} to {to}")),
             Step::DockerBuild { tag, .. } => Some(format!("Build docker image {tag}")),
