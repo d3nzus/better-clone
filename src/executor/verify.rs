@@ -1,9 +1,11 @@
 use std::process::Command;
 
 use super::command::render_command;
+use crate::blueprint::validate_tool_name;
 use crate::source::supabase::version_syntax;
 
 pub fn verify_dependencies(tool: &str, min_version: Option<&str>) -> Result<String, String> {
+    validate_tool_name(tool)?;
     let template = version_syntax(tool).unwrap_or_else(|| "{tool} --version".to_string());
     let parts = render_command(&template, tool);
     let not_found = || match min_version {

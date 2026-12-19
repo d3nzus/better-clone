@@ -2,10 +2,12 @@ use std::process::Command;
 
 use super::command::render_command;
 use super::verify::verify_dependencies;
+use crate::blueprint::validate_tool_name;
 use crate::config;
 use crate::source::supabase::install_syntax;
 
 pub fn install_dependency(tool: &str, min_version: Option<&str>) -> Result<String, String> {
+    validate_tool_name(tool)?;
     let platform = config::platform();
     let template = install_syntax(tool, &platform)
         .ok_or_else(|| format!("install syntax for {tool} on {platform} not found"))?;

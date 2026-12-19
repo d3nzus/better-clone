@@ -26,9 +26,6 @@ requirements = [
 type = "clone"
 
 [[steps]]
-type = "verify"
-
-[[steps]]
 type = "install"
 
 [[steps]]
@@ -54,7 +51,6 @@ optional = false                # optional, default false
 - `Meta { description: Option<String> }` — defaults to empty.
 - `Step` — internally tagged enum via `type`, with `snake_case` names:
   - `clone` — no fields
-  - `verify` — no fields
   - `install` — no fields
   - `copy_file { from, to }`
   - `docker_build { tag, optional = false }`
@@ -64,7 +60,7 @@ Optional fields use `#[serde(default)]`. Unknown `type` values and malformed kno
 
 ## Validation status
 
-Current checks are structural: required fields, known step types, and field types. There is no semantic validation yet (for example, non-empty `steps`, `schema` version support, `repo` matching the requested link, or `commit` format).
+Current checks are structural plus requirement tool-name validation: required fields, known step types, field types, and `requirements[].tool` must be a plain command name (no path separators, whitespace, or leading `.`/`-`) to prevent path-based command execution. Verification runs automatically before all steps when `requirements` is non-empty; there is no explicit `verify` step type. There is no semantic validation yet for non-empty `steps`, `schema` version support, `repo` matching the requested link, or `commit` format.
 
 Tests live in `tests/blueprint.rs`; the canonical sample is `tests/sample_blueprint.toml`.
 

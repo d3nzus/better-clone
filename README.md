@@ -98,9 +98,6 @@ description = "Sample"
 type = "clone"
 
 [[steps]]
-type = "verify"
-
-[[steps]]
 type = "install"
 
 [[steps]]
@@ -125,7 +122,7 @@ command = "echo hello"
 | `schema` | no | Blueprint format version |
 | `repo` | yes | Repository the blueprint is for |
 | `commit` | no | Commit the blueprint is pinned to (not yet checked out by the executor) |
-| `requirements` | no | Tools required by the project (`tool`, optional `min_version`) |
+| `requirements` | no | Tools required by the project (`tool`, optional `min_version`); automatically verified and installed before any steps run |
 | `meta` | no | Extra information, such as `description` |
 | `steps` | yes | Ordered list of steps |
 
@@ -134,7 +131,6 @@ command = "echo hello"
 | Type | Fields | Runs today? |
 | --- | --- | --- |
 | `clone` | None; uses the top-level `repo` | Yes |
-| `verify` | None; verifies `requirements` and installs missing or outdated tools | Yes |
 | `install` | None; installs every tool in `requirements` | Yes |
 | `copy_file` | `from`, `to` | Yes |
 | `docker_build` | `tag`, optional `optional` | Not yet |

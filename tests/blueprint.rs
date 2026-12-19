@@ -20,7 +20,6 @@ fn parses_sample_blueprint() {
         plan.steps,
         vec![
             Step::Clone,
-            Step::Verify,
             Step::Install,
             Step::CopyFile {
                 from: ".env.example".to_string(),
@@ -58,7 +57,7 @@ command = "echo hello"
 }
 
 #[test]
-fn parses_requirements_and_verify_step() {
+fn parses_requirements() {
     let plan = blueprint::parse(
         r#"
 repo = "github.com/example/web-app"
@@ -70,7 +69,7 @@ requirements = [
 ]
 
 [[steps]]
-type = "verify"
+type = "clone"
 "#,
     )
     .unwrap();
@@ -92,7 +91,50 @@ type = "verify"
             },
         ]
     );
-    assert_eq!(plan.steps, vec![Step::Verify]);
+    assert_eq!(plan.steps, vec![Step::Clone]);
+}
+
+#[test]
+fn rejects_explicit_verify_step() {
+    let err = blueprint::parse(
+        r#"
+repo = "github.com/example/web-app"
+
+[[steps]]
+type = "verify"
+"#,
+    )
+    .unwrap_err();
+
+    assert!(err.contains("verify"), "{err}");
+}
+
+#[test]
+fn rejects_requirement_tools_that_look_like_paths() {
+    for tool in [
+        "./scripts/evil.sh",
+        "scripts\\evil.bat",
+        "../evil",
+        "/usr/bin/env",
+        "evil tool",
+        "-evil",
+        ".hidden",
+    ] {
+        let blueprint = format!(
+            r#"
+repo = "github.com/example/web-app"
+
+requirements = [
+    {{ tool = '{tool}' }},
+]
+
+[[steps]]
+type = "clone"
+"#
+        );
+        let err = blueprint::parse(&blueprint).unwrap_err();
+        assert!(err.contains("invalid requirement tool"), "{tool}: {err}");
+    }
 }
 
 #[test]

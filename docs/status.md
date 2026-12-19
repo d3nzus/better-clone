@@ -6,7 +6,7 @@
 - [x] Blueprint TOML parsing and validation
 - [x] Plan preview with a `Continue? [y/N]` prompt
 - [x] `clone` step execution (changes into the cloned repository)
-- [x] `verify` step (checks requirements and installs missing or outdated tools)
+- [x] Automatic requirement verification before steps run (checks and installs missing or outdated tools)
 - [x] `install` step (installs every tool in `requirements`)
 - [x] `copy_file` step execution
 - [x] Default blueprint generated in memory when none is found

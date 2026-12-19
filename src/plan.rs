@@ -12,11 +12,16 @@ pub struct Plan {
 impl Plan {
     pub fn generate_preview(&self) -> String {
         let mut preview = String::from("Blueprint loaded.\n\nbetter-clone will:\n");
-        let visible_steps: Vec<String> = self
-            .steps
-            .iter()
-            .filter_map(|step| self.describe_step(step))
-            .collect();
+        let mut visible_steps: Vec<String> = Vec::new();
+
+        if let Some(verify) = self.describe_requirements() {
+            visible_steps.push(verify);
+        }
+        visible_steps.extend(
+            self.steps
+                .iter()
+                .filter_map(|step| self.describe_step(step)),
+        );
 
         for (index, description) in visible_steps.iter().enumerate() {
             preview.push_str(&format!("    {}. {description}\n", index + 1));
@@ -39,26 +44,27 @@ impl Plan {
                 None => format!("Clone {}", self.repo),
             }),
             Step::Install => Some("Install dependencies".to_string()),
-            Step::Verify => {
-                if self.requirements.is_empty() {
-                    return None;
-                }
-                let dependencies = self
-                    .requirements
-                    .iter()
-                    .map(|requirement| match &requirement.min_version {
-                        Some(version) => format!("{} {version}", requirement.tool),
-                        None => requirement.tool.clone(),
-                    })
-                    .collect::<Vec<_>>()
-                    .join(", ");
-                Some(format!(
-                    "Verify dependencies and install if necessary ({dependencies})"
-                ))
-            }
             Step::CopyFile { from, to } => Some(format!("Copy {from} to {to}")),
             Step::DockerBuild { tag, .. } => Some(format!("Build docker image {tag}")),
             Step::Run { command, .. } => Some(format!("Run: {command}        [high risk]")),
         }
+    }
+
+    fn describe_requirements(&self) -> Option<String> {
+        if self.requirements.is_empty() {
+            return None;
+        }
+        let dependencies = self
+            .requirements
+            .iter()
+            .map(|requirement| match &requirement.min_version {
+                Some(version) => format!("{} {version}", requirement.tool),
+                None => requirement.tool.clone(),
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
+        Some(format!(
+            "Verify dependencies and install if necessary ({dependencies})"
+        ))
     }
 }

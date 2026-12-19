@@ -63,7 +63,7 @@ better-clone will:
 }
 
 #[test]
-fn preview_summarizes_requirements_in_verify_step() {
+fn preview_verifies_requirements_before_steps() {
     let plan = Plan {
         repo: "github.com/example/web-app".to_string(),
         commit: None,
@@ -81,7 +81,7 @@ fn preview_summarizes_requirements_in_verify_step() {
                 min_version: None,
             },
         ],
-        steps: vec![Step::Clone, Step::Verify, Step::Install],
+        steps: vec![Step::Clone, Step::Install],
     };
 
     assert_eq!(
@@ -90,20 +90,20 @@ fn preview_summarizes_requirements_in_verify_step() {
 Blueprint loaded.
 
 better-clone will:
-    1. Clone github.com/example/web-app
-    2. Verify dependencies and install if necessary (node 22, pnpm 10, docker)
+    1. Verify dependencies and install if necessary (node 22, pnpm 10, docker)
+    2. Clone github.com/example/web-app
     3. Install dependencies
 "
     );
 }
 
 #[test]
-fn preview_hides_verify_step_without_requirements() {
+fn preview_omits_verification_without_requirements() {
     let plan = Plan {
         repo: "github.com/example/web-app".to_string(),
         commit: None,
         requirements: vec![],
-        steps: vec![Step::Clone, Step::Verify, Step::Install],
+        steps: vec![Step::Clone, Step::Install],
     };
 
     assert_eq!(
