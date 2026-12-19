@@ -126,7 +126,7 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
     };
 
     if !row.trustworthy {
-        return RetrieveResult::Err("Found blueprint is not trustworthy.".to_string());
+        return RetrieveResult::NotFound;
     }
 
     RetrieveResult::Found(row.blueprint_string)

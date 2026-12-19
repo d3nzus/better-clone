@@ -13,9 +13,6 @@ description = "Sample"
 type = "clone"
 
 [[steps]]
-type = "verify"
-
-[[steps]]
 type = "install"
 
 [[steps]]

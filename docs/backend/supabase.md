@@ -8,7 +8,7 @@ Blueprints are stored in the `blueprints` table and queried through the Supabase
 - Match: `author = repo_ref.owner` and `repo-name = repo_ref.name`.
 - Fields used: `blueprint-string`, `trustworthy`.
 
-If no row matches, lookup returns `NotFound`. If the matched row has `trustworthy = false`, lookup fails with `Found blueprint is not trustworthy.`.
+If no row matches, lookup returns `NotFound`. If the matched row has `trustworthy = false`, lookup also returns `NotFound`, so the caller falls back to the default blueprint.
 
 Other tables queried by the same REST client:
 

@@ -35,7 +35,6 @@ pub struct Meta {
 pub enum Step {
     Clone,
     Install,
-    Verify,
     CopyFile {
         from: String,
         to: String,
@@ -54,7 +53,13 @@ pub enum Step {
 
 impl Blueprint {
     pub fn parse(input: &str) -> Result<Self, String> {
-        toml::from_str(input).map_err(|err| format!("invalid blueprint: {err}"))
+        let blueprint: Self =
+            toml::from_str(input).map_err(|err| format!("invalid blueprint: {err}"))?;
+        for requirement in &blueprint.requirements {
+            validate_tool_name(&requirement.tool)
+                .map_err(|err| format!("invalid blueprint: {err}"))?;
+        }
+        Ok(blueprint)
     }
 
     pub fn into_plan(self) -> Plan {
@@ -69,4 +74,20 @@ impl Blueprint {
 
 pub fn parse(input: &str) -> Result<Plan, String> {
     Blueprint::parse(input).map(Blueprint::into_plan)
+}
+
+pub(crate) fn validate_tool_name(tool: &str) -> Result<(), String> {
+    let valid = !tool.is_empty()
+        && !tool.starts_with(['-', '.'])
+        && tool.chars().all(|character| {
+            character.is_ascii_alphanumeric() || matches!(character, '-' | '_' | '.' | '+')
+        });
+
+    if !valid {
+        return Err(format!(
+            "invalid requirement tool `{tool}`: tool must be a command name, not a path"
+        ));
+    }
+
+    Ok(())
 }

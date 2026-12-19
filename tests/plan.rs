@@ -23,9 +23,9 @@ fn generates_preview_matching_sample() {
 Blueprint loaded.
 
 better-clone will:
-    1. clone github.com/example/cli-tool at 0123456
-    2. install dependencies
-    3. run: ./scripts/gen-config.sh        [high risk]
+    1. Clone github.com/example/cli-tool at 0123456
+    2. Install dependencies
+    3. Run: ./scripts/gen-config.sh        [high risk]
 "
     );
 }
@@ -55,15 +55,15 @@ fn preview_handles_remaining_steps_and_missing_commit() {
 Blueprint loaded.
 
 better-clone will:
-    1. clone github.com/example/web-app
-    2. copy .env.example to .env
-    3. build docker image web-app:dev
+    1. Clone github.com/example/web-app
+    2. Copy .env.example to .env
+    3. Build docker image web-app:dev
 "
     );
 }
 
 #[test]
-fn preview_summarizes_requirements_in_verify_step() {
+fn preview_verifies_requirements_before_steps() {
     let plan = Plan {
         repo: "github.com/example/web-app".to_string(),
         commit: None,
@@ -81,7 +81,7 @@ fn preview_summarizes_requirements_in_verify_step() {
                 min_version: None,
             },
         ],
-        steps: vec![Step::Clone, Step::Verify, Step::Install],
+        steps: vec![Step::Clone, Step::Install],
     };
 
     assert_eq!(
@@ -90,20 +90,20 @@ fn preview_summarizes_requirements_in_verify_step() {
 Blueprint loaded.
 
 better-clone will:
-    1. clone github.com/example/web-app
-    2. verify dependencies and install if necessary (node 22, pnpm 10, docker)
-    3. install dependencies
+    1. Verify dependencies and install if necessary (node 22, pnpm 10, docker)
+    2. Clone github.com/example/web-app
+    3. Install dependencies
 "
     );
 }
 
 #[test]
-fn preview_hides_verify_step_without_requirements() {
+fn preview_omits_verification_without_requirements() {
     let plan = Plan {
         repo: "github.com/example/web-app".to_string(),
         commit: None,
         requirements: vec![],
-        steps: vec![Step::Clone, Step::Verify, Step::Install],
+        steps: vec![Step::Clone, Step::Install],
     };
 
     assert_eq!(
@@ -112,8 +112,8 @@ fn preview_hides_verify_step_without_requirements() {
 Blueprint loaded.
 
 better-clone will:
-    1. clone github.com/example/web-app
-    2. install dependencies
+    1. Clone github.com/example/web-app
+    2. Install dependencies
 "
     );
 }

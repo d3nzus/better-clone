@@ -5,7 +5,7 @@ mod copy_file;
 mod install;
 mod verify;
 
-use crate::blueprint::Step;
+use crate::blueprint::{Requirement, Step};
 use crate::plan::Plan;
 use crate::ui;
 use clone::{clone_repo, clone_url};
@@ -14,28 +14,14 @@ pub use install::install_dependency;
 pub use verify::verify_dependencies;
 
 pub fn execute(plan: Plan) -> Result<(), String> {
+    verify_requirements(&plan.requirements)?;
+
     for step in &plan.steps {
         match step {
             Step::Clone => {
                 let dir = clone_repo(&clone_url(&plan.repo))?;
                 std::env::set_current_dir(&dir)
                     .map_err(|err| format!("failed to enter cloned repository {dir}: {err}"))?;
-            }
-            Step::Verify => {
-                for requirement in &plan.requirements {
-                    let tool = &requirement.tool;
-                    let min_version = requirement.min_version.as_deref();
-                    let status = ui::start_activity(&format!("Verifying {tool}…"));
-                    match verify_dependencies(tool, min_version) {
-                        Ok(message) => status.finish_with(&message),
-                        Err(_) => {
-                            status.clear();
-                            let install_status = ui::start_activity(&format!("Installing {tool}…"));
-                            let message = install_dependency(tool, min_version)?;
-                            install_status.finish_with(&message);
-                        }
-                    }
-                }
             }
             Step::Install => {
                 for requirement in &plan.requirements {
@@ -51,6 +37,25 @@ pub fn execute(plan: Plan) -> Result<(), String> {
                 status.finish_with(&message);
             }
             Step::DockerBuild { .. } | Step::Run { .. } => {}
+        }
+    }
+
+    Ok(())
+}
+
+fn verify_requirements(requirements: &[Requirement]) -> Result<(), String> {
+    for requirement in requirements {
+        let tool = &requirement.tool;
+        let min_version = requirement.min_version.as_deref();
+        let status = ui::start_activity(&format!("Verifying {tool}…"));
+        match verify_dependencies(tool, min_version) {
+            Ok(message) => status.finish_with(&message),
+            Err(_) => {
+                status.clear();
+                let install_status = ui::start_activity(&format!("Installing {tool}…"));
+                let message = install_dependency(tool, min_version)?;
+                install_status.finish_with(&message);
+            }
         }
     }
 

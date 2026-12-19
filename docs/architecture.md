@@ -22,18 +22,18 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 `retrieve_blueprint` checks sources in order:
 
-1. **In-repo** (`in_repo.rs`, currently stubbed as `NotFound`)
-2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table; rejects rows where `trustworthy` is false
+1. **In-repo** (`in_repo.rs`) — fetches `better-clone.toml` from the root of the `main` branch (`https://raw.githubusercontent.com/<owner>/<repo>/main/better-clone.toml`); a `404` means not found
+2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table; rows where `trustworthy` is false are treated as not found, falling back to the default blueprint
 3. **Default** (`blueprint_helper.rs`) — generates a minimal `clone`-only blueprint
 
-Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Err(String)`). Sources are checked in order and the first `Found` wins immediately. If no source has a blueprint, errors from any failing sources are reported together; if there are no errors, the default blueprint is generated in memory and goes through the same parser. Sending generated blueprints back to Supabase is a TODO.
+Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Err(String)`). Sources are checked in order and the first `Found` wins immediately. If no source has a blueprint, errors from any failing sources are reported together; if there are no errors, the CLI warns that no blueprint was found, generates the default blueprint in memory, and passes it through the same parser. Sending generated blueprints back to Supabase is a TODO.
 
 ## Data model
 
 - `RepoRef` — validated repository identity; provides `slug()`, `web_url()`, `clone_url()`.
 - `Blueprint` — parsed TOML document (`schema`, `repo`, `commit`, `requirements`, `meta`, `steps`).
 - `Plan` — executable form (`repo`, `commit`, `requirements`, `steps`); created by `Blueprint::into_plan`.
-- `Step` — tagged enum (`clone`, `verify`, `install`, `copy_file`, `docker_build`, `run`).
+- `Step` — tagged enum (`clone`, `install`, `copy_file`, `docker_build`, `run`).
 
 `Blueprint` owns the format; `Plan` is the unit passed to preview and executor.
 
@@ -41,7 +41,7 @@ Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Err(String)`
 
 Nothing runs before the user approves the preview. Inputs are normalized by `RepoRef` before use, and the executor invokes `git clone` via `Command` arguments rather than a shell.
 
-Today `Step::Clone`, `Step::Verify`, `Step::Install`, and `Step::CopyFile` execute. After `clone`, the executor changes the process working directory into the cloned repository, so `copy_file` paths resolve inside it. `Step::DockerBuild` and `Step::Run` are accepted by the parser and preview but skipped by the executor.
+Today `Step::Clone`, `Step::Install`, and `Step::CopyFile` execute. Requirements are verified automatically before any steps run, so verification happens before `clone`; requirement tool names are validated as command names to prevent path-based command execution. After `clone`, the executor changes the process working directory into the cloned repository, so `copy_file` paths resolve inside it. `Step::DockerBuild` and `Step::Run` are accepted by the parser and preview but skipped by the executor.
 
 ## Planned modules
 

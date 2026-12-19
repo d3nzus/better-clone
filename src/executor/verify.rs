@@ -1,9 +1,11 @@
 use std::process::Command;
 
 use super::command::render_command;
+use crate::blueprint::validate_tool_name;
 use crate::source::supabase::version_syntax;
 
 pub fn verify_dependencies(tool: &str, min_version: Option<&str>) -> Result<String, String> {
+    validate_tool_name(tool)?;
     let template = version_syntax(tool).unwrap_or_else(|| "{tool} --version".to_string());
     let parts = render_command(&template, tool);
     let not_found = || match min_version {
@@ -39,16 +41,16 @@ pub fn verify_dependencies(tool: &str, min_version: Option<&str>) -> Result<Stri
         }
 
         Ok(format!(
-            "verified {tool} {}",
+            "Verified {tool} {}",
             format_version(&installed_version)
         ))
     } else if let Some(installed_version) = installed_version {
         Ok(format!(
-            "verified {tool} {}",
+            "Verified {tool} {}",
             format_version(&installed_version)
         ))
     } else {
-        Ok(format!("verified {tool}"))
+        Ok(format!("Verified {tool}"))
     }
 }
 
@@ -123,13 +125,13 @@ mod tests {
     #[test]
     fn verifies_installed_tool_and_reports_missing_or_outdated() {
         let output = verify_dependencies("git", Some("0.0.1")).unwrap();
-        assert!(output.starts_with("verified git "), "{output}");
+        assert!(output.starts_with("Verified git "), "{output}");
         let output = verify_dependencies("cargo", Some("0.1.0")).unwrap();
-        assert!(output.starts_with("verified cargo "), "{output}");
+        assert!(output.starts_with("Verified cargo "), "{output}");
         assert!(verify_dependencies("cargo", Some("1.100")).is_ok());
         assert!(verify_dependencies("node", Some("22")).is_ok());
         let output = verify_dependencies("git", None).unwrap();
-        assert!(output.starts_with("verified git"), "{output}");
+        assert!(output.starts_with("Verified git"), "{output}");
         assert_eq!(
             verify_dependencies("definitely-not-a-real-tool", Some("1.0.0")).unwrap_err(),
             "definitely-not-a-real-tool 1.0.0 not found"

@@ -60,7 +60,7 @@ irm https://d3nzus.github.io/better-clone/install.ps1 | iex
 better-clone <github-link>
 better-clone --help
 better-clone --version
-better-clone update
+better-clone --update
 ```
 
 Accepted link formats:
@@ -71,6 +71,12 @@ Accepted link formats:
 | HTTPS with `.git` | `https://github.com/owner/repo.git` |
 | SCP-style SSH | `git@github.com:owner/repo.git` |
 | SSH URL | `ssh://git@github.com/owner/repo.git` |
+
+## Use your repo with better-clone
+
+If you want your repository to be usable by `better-clone`, add a `better-clone.toml` file to the root of your repository's `main` branch.
+
+`better-clone` checks for it automatically before looking in the registry, so an in-repo blueprint always takes priority. If the file exists and parses successfully, `better-clone` loads it directly from your repository instead of using the registry or the default blueprint.
 
 ## Blueprint format
 
@@ -90,9 +96,6 @@ description = "Sample"
 
 [[steps]]
 type = "clone"
-
-[[steps]]
-type = "verify"
 
 [[steps]]
 type = "install"
@@ -119,7 +122,7 @@ command = "echo hello"
 | `schema` | no | Blueprint format version |
 | `repo` | yes | Repository the blueprint is for |
 | `commit` | no | Commit the blueprint is pinned to (not yet checked out by the executor) |
-| `requirements` | no | Tools required by the project (`tool`, optional `min_version`) |
+| `requirements` | no | Tools required by the project (`tool`, optional `min_version`); automatically verified and installed before any steps run |
 | `meta` | no | Extra information, such as `description` |
 | `steps` | yes | Ordered list of steps |
 
@@ -128,13 +131,12 @@ command = "echo hello"
 | Type | Fields | Runs today? |
 | --- | --- | --- |
 | `clone` | None; uses the top-level `repo` | Yes |
-| `verify` | None; verifies `requirements` and installs missing or outdated tools | Yes |
 | `install` | None; installs every tool in `requirements` | Yes |
 | `copy_file` | `from`, `to` | Yes |
 | `docker_build` | `tag`, optional `optional` | Not yet |
 | `run` | `command`, optional `optional` | Not yet |
 
-When no blueprint is stored for a repository, `better-clone` builds a minimal one in memory with a single `clone` step and passes it through the same parser as any other blueprint.
+When no blueprint is found in the repository or registry, `better-clone` reports that no blueprint was found, falls back to a minimal default blueprint built in memory with a single `clone` step, and passes it through the same parser as any other blueprint.
 
 ## How it works
 
@@ -162,7 +164,7 @@ src/
 ├── source/
 │   ├── mod.rs           # Blueprint lookup flow
 │   ├── blueprint_helper.rs  # Default blueprint generation
-│   ├── in_repo.rs       # In-repo source (stub)
+│   ├── in_repo.rs       # In-repo blueprint lookup
 │   └── supabase.rs      # Database blueprint lookup and syntax tables
 ├── plan.rs              # Plan and preview text
 ├── ui.rs                # Approval prompt and terminal helpers
