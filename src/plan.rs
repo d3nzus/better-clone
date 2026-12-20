@@ -17,7 +17,7 @@ impl Plan {
             preview.push_str(&format!("{description}\n\n"));
         }
         if let Some(before_msg) = &self.meta.before_msg {
-            preview.push_str(&format!("{before_msg}\n\n"));
+            preview.push_str(&format!("Note from blueprint author:\n{before_msg}\n\n"));
         }
         preview.push_str("better-clone will:\n");
         let visible_steps: Vec<String> = self

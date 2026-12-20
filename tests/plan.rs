@@ -143,6 +143,7 @@ Blueprint loaded.
 
 Sample web app
 
+Note from blueprint author:
 This will set up the project locally.
 
 better-clone will:

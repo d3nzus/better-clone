@@ -87,7 +87,8 @@ fn run_plan(plan: Plan) -> ExitCode {
                     "Clone and setup completed successfully. Thank you for using better-clone."
                 );
                 if let Some(after_msg) = &plan.meta.after_msg {
-                    println!("\n{after_msg}");
+                    println!();
+                    better_clone::ui::print_meta_note(after_msg);
                 }
                 ExitCode::SUCCESS
             }

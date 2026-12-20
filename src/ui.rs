@@ -9,7 +9,9 @@ use crate::plan::Plan;
 
 const ACCENT: Style = Style::new().fg_color(Some(Color::Rgb(RgbColor(0xe8, 0xa3, 0x3d))));
 const MUTED: Style = Style::new().fg_color(Some(Color::Rgb(RgbColor(0x8b, 0x94, 0x9e))));
+const NOTE: Style = MUTED.italic();
 const HEADING: Style = Style::new().bold();
+const NOTE_LABEL: &str = "Note from blueprint author:";
 
 pub fn print_status(message: &str) {
     let mut out = anstream::stdout().lock();
@@ -141,21 +143,31 @@ impl Drop for Status {
     }
 }
 
+fn write_note_text(out: &mut impl Write, message: &str) {
+    for line in message.lines() {
+        let _ = writeln!(out, "{}{line}{}", NOTE.render(), NOTE.render_reset());
+    }
+}
+
+fn write_meta_note(out: &mut impl Write, message: &str) {
+    let _ = writeln!(out, "{}{NOTE_LABEL}{}", NOTE.render(), NOTE.render_reset());
+    write_note_text(out, message);
+}
+
+pub fn print_meta_note(message: &str) {
+    let mut out = anstream::stdout().lock();
+    write_meta_note(&mut out, message);
+}
+
 pub fn print_plan_preview(plan: &Plan) {
     let mut out = anstream::stdout().lock();
     let _ = writeln!(out);
     if let Some(description) = &plan.meta.description {
-        let _ = writeln!(
-            out,
-            "{}{}{}",
-            HEADING.render(),
-            description,
-            HEADING.render_reset()
-        );
+        write_note_text(&mut out, description);
         let _ = writeln!(out);
     }
     if let Some(before_msg) = &plan.meta.before_msg {
-        let _ = writeln!(out, "{before_msg}");
+        write_meta_note(&mut out, before_msg);
         let _ = writeln!(out);
     }
     let _ = writeln!(

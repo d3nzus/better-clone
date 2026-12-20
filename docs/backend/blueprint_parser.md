@@ -20,7 +20,7 @@ commit = "abc123..."            # optional
 meta = {                          # optional
     description = "...",          # optional
     before_msg = "...",           # optional, shown in preview
-    after_msg = "...",            # optional, shown after clone
+    after_msg = "...",            # optional, shown after setup completes
 }
 requirements = [
     { tool = "node", min_version = "22" },  # min_version optional
