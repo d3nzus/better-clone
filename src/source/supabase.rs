@@ -125,7 +125,7 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
         return RetrieveResult::NotFound;
     };
 
-    if !row.trustworthy {
+    if !row.trustworthy && !crate::config::trust() {
         return RetrieveResult::NotFound;
     }
 

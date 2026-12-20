@@ -4,10 +4,16 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
+use crate::ui;
+
 #[derive(Debug, Default, Deserialize, Serialize)]
 struct Config {
     #[serde(default)]
     platform: Option<String>,
+    #[serde(default)]
+    trust: bool,
+    #[serde(default)]
+    infer: bool,
 }
 
 fn config_path() -> Option<PathBuf> {
@@ -83,4 +89,110 @@ pub fn platform() -> String {
     config.platform = Some(detected.clone());
     save(&config);
     detected
+}
+
+pub fn trust() -> bool {
+    load().trust
+}
+
+pub fn infer() -> bool {
+    load().infer
+}
+
+fn normalize_variable(variable: &str) -> Result<String, String> {
+    let variable = variable.trim().to_ascii_lowercase();
+    match variable.as_str() {
+        "platform" | "trust" | "infer" => Ok(variable),
+        _ => Err(format!(
+            "unknown config variable: {variable} (expected one of: platform, trust, infer)"
+        )),
+    }
+}
+
+fn parse_bool(variable: &str, value: &str) -> Result<bool, String> {
+    match value.trim().to_ascii_lowercase().as_str() {
+        "true" => Ok(true),
+        "false" => Ok(false),
+        _ => Err(format!(
+            "invalid value for {variable}: {value} (expected true or false)"
+        )),
+    }
+}
+
+fn get_value(variable: &str) {
+    let variable = match normalize_variable(variable) {
+        Ok(variable) => variable,
+        Err(err) => {
+            eprintln!("error: {err}");
+            return;
+        }
+    };
+    let config = load();
+    let value = match variable.as_str() {
+        "platform" => config
+            .platform
+            .as_deref()
+            .map(str::trim)
+            .filter(|platform| !platform.is_empty())
+            .map(str::to_string)
+            .unwrap_or_else(|| env::consts::OS.to_string()),
+        "trust" => config.trust.to_string(),
+        "infer" => config.infer.to_string(),
+        _ => unreachable!(),
+    };
+    println!("{value}");
+}
+
+fn set_value(variable: &str, value: &str) {
+    let msg = format!("Setting config variable: {variable}");
+    let status = ui::start_activity(&msg);
+    let variable = match normalize_variable(variable) {
+        Ok(variable) => variable,
+        Err(err) => {
+            status.clear();
+            eprintln!("error: {err}");
+            return;
+        }
+    };
+    let mut config = load();
+    let stored = match variable.as_str() {
+        "platform" => {
+            status.clear();
+            eprintln!("error: config variable is read-only: platform");
+            return;
+        }
+        "trust" => match parse_bool(&variable, value) {
+            Ok(value) => {
+                config.trust = value;
+                config.trust.to_string()
+            }
+            Err(err) => {
+                status.clear();
+                eprintln!("error: {err}");
+                return;
+            }
+        },
+        "infer" => match parse_bool(&variable, value) {
+            Ok(value) => {
+                config.infer = value;
+                config.infer.to_string()
+            }
+            Err(err) => {
+                status.clear();
+                eprintln!("error: {err}");
+                return;
+            }
+        },
+        _ => unreachable!(),
+    };
+    save(&config);
+    status.finish_with(&format!("Config variable updated: {variable} = {stored}"));
+}
+
+/// Display a config variable when `value` is empty, otherwise update it.
+pub fn run(variable: &str, value: Option<&str>) {
+    match value.map(str::trim).filter(|value| !value.is_empty()) {
+        Some(value) => set_value(variable, value),
+        None => get_value(variable),
+    }
 }

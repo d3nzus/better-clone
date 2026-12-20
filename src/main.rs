@@ -16,6 +16,10 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Ok(better_clone::cli::Command::Update) => better_clone::update::run_update(),
+        Ok(better_clone::cli::Command::Config(args)) => {
+            better_clone::config::run(&args.variable, args.value.as_deref());
+            ExitCode::SUCCESS
+        }
         Ok(better_clone::cli::Command::Run(cli)) => {
             let update_status = better_clone::ui::start_activity("Checking for updates…");
             let pending_update = better_clone::update::check_for_update();
