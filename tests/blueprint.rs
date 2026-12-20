@@ -1,4 +1,4 @@
-use better_clone::blueprint::{self, Requirement, Step};
+use better_clone::blueprint::{self, Meta, Requirement, Step};
 
 #[test]
 fn parses_sample_blueprint() {
@@ -8,6 +8,18 @@ fn parses_sample_blueprint() {
     assert_eq!(
         plan.commit.as_deref(),
         Some("a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2")
+    );
+    assert_eq!(
+        plan.meta,
+        Meta {
+            description: Some("Sample".to_string()),
+            before_msg: Some(
+                "This will clone the sample web app and prepare local configuration.".to_string()
+            ),
+            after_msg: Some(
+                "Setup complete. Follow the project README to start developing.".to_string()
+            ),
+        }
     );
     assert_eq!(
         plan.requirements,
@@ -48,6 +60,7 @@ command = "echo hello"
     .unwrap();
 
     assert_eq!(plan.commit, None);
+    assert_eq!(plan.meta, Meta::default());
     assert_eq!(
         plan.steps,
         vec![Step::Run {

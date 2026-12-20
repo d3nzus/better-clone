@@ -1,4 +1,4 @@
-use better_clone::blueprint::{Requirement, Step};
+use better_clone::blueprint::{Meta, Requirement, Step};
 use better_clone::plan::Plan;
 
 #[test]
@@ -6,6 +6,7 @@ fn generates_preview_matching_sample() {
     let plan = Plan {
         repo: "github.com/example/cli-tool".to_string(),
         commit: Some("0123456".to_string()),
+        meta: Meta::default(),
         requirements: vec![],
         steps: vec![
             Step::Clone,
@@ -35,6 +36,7 @@ fn preview_handles_remaining_steps_and_missing_commit() {
     let plan = Plan {
         repo: "github.com/example/web-app".to_string(),
         commit: None,
+        meta: Meta::default(),
         requirements: vec![],
         steps: vec![
             Step::Clone,
@@ -67,6 +69,7 @@ fn preview_verifies_requirements_before_steps() {
     let plan = Plan {
         repo: "github.com/example/web-app".to_string(),
         commit: None,
+        meta: Meta::default(),
         requirements: vec![
             Requirement {
                 tool: "node".to_string(),
@@ -102,6 +105,7 @@ fn preview_omits_verification_without_requirements() {
     let plan = Plan {
         repo: "github.com/example/web-app".to_string(),
         commit: None,
+        meta: Meta::default(),
         requirements: vec![],
         steps: vec![Step::Clone, Step::Install],
     };
@@ -110,6 +114,36 @@ fn preview_omits_verification_without_requirements() {
         plan.generate_preview(),
         "\
 Blueprint loaded.
+
+better-clone will:
+    1. Clone github.com/example/web-app
+    2. Install dependencies
+"
+    );
+}
+
+#[test]
+fn preview_shows_description_then_before_msg_before_steps() {
+    let plan = Plan {
+        repo: "github.com/example/web-app".to_string(),
+        commit: None,
+        meta: Meta {
+            description: Some("Sample web app".to_string()),
+            before_msg: Some("This will set up the project locally.".to_string()),
+            after_msg: Some("All done.".to_string()),
+        },
+        requirements: vec![],
+        steps: vec![Step::Clone, Step::Install],
+    };
+
+    assert_eq!(
+        plan.generate_preview(),
+        "\
+Blueprint loaded.
+
+Sample web app
+
+This will set up the project locally.
 
 better-clone will:
     1. Clone github.com/example/web-app

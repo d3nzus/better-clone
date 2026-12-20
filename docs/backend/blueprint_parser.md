@@ -9,7 +9,7 @@ pub fn parse(input: &str) -> Result<Plan, String> = Blueprint::parse(input).map(
 ```
 
 - `Blueprint::parse(&str) -> Result<Blueprint, String>` — TOML deserialization only.
-- `Blueprint::into_plan(self) -> Plan` — drops `schema` and `meta`, keeps `repo`, `commit`, `requirements`, `steps`, and inserts a `Step::Verify` at the start of `steps` when `requirements` is non-empty.
+- `Blueprint::into_plan(self) -> Plan` — drops `schema`, keeps `repo`, `commit`, `meta`, `requirements`, `steps`, and inserts a `Step::Verify` at the start of `steps` when `requirements` is non-empty.
 
 ## Schema
 
@@ -17,7 +17,11 @@ pub fn parse(input: &str) -> Result<Plan, String> = Blueprint::parse(input).map(
 schema = 1                      # optional, u32
 repo = "github.com/owner/repo"  # required
 commit = "abc123..."            # optional
-meta = { description = "..." }  # optional
+meta = {                          # optional
+    description = "...",          # optional
+    before_msg = "...",           # optional, shown in preview
+    after_msg = "...",            # optional, shown after clone
+}
 requirements = [
     { tool = "node", min_version = "22" },  # min_version optional
 ]
@@ -48,7 +52,7 @@ optional = false                # optional, default false
 
 - `Blueprint { schema: Option<u32>, repo: String, commit: Option<String>, requirements: Vec<Requirement>, meta: Meta, steps: Vec<Step> }`
 - `Requirement { tool: String, min_version: Option<String> }`
-- `Meta { description: Option<String> }` — defaults to empty.
+- `Meta { description: Option<String>, before_msg: Option<String>, after_msg: Option<String> }` — all optional; defaults to empty.
 - `Step` — internally tagged enum via `type`, with `snake_case` names:
   - `clone` — no fields
   - `verify` — no fields; internal plan step only, rejected in blueprint TOML

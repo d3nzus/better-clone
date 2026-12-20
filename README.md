@@ -93,6 +93,8 @@ requirements = [
 
 [meta]
 description = "Sample"
+before_msg = "This will clone the sample web app and prepare local configuration."
+after_msg = "Setup complete. Follow the project README to start developing."
 
 [[steps]]
 type = "clone"
@@ -123,7 +125,7 @@ command = "echo hello"
 | `repo` | yes | Repository the blueprint is for |
 | `commit` | no | Commit the blueprint is pinned to (not yet checked out by the executor) |
 | `requirements` | no | Tools required by the project (`tool`, optional `min_version`); when non-empty, a `verify` step is added at the start of the plan to verify and install them |
-| `meta` | no | Extra information, such as `description` |
+| `meta` | no | Extra information: optional `description` and `before_msg` shown in the preview, and optional `after_msg` shown after cloning |
 | `steps` | yes | Ordered list of steps |
 
 ### Step types

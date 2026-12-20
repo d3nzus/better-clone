@@ -8,6 +8,8 @@ requirements = [
 
 [meta]
 description = "Sample"
+before_msg = "This will clone the sample web app and prepare local configuration."
+after_msg = "Setup complete. Follow the project README to start developing."
 
 [[steps]]
 type = "clone"

@@ -1,17 +1,25 @@
 // Blueprint -> Plan + preview text
-use crate::blueprint::{Requirement, Step};
+use crate::blueprint::{Meta, Requirement, Step};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Plan {
     pub repo: String,
     pub commit: Option<String>,
+    pub meta: Meta,
     pub requirements: Vec<Requirement>,
     pub steps: Vec<Step>,
 }
 
 impl Plan {
     pub fn generate_preview(&self) -> String {
-        let mut preview = String::from("Blueprint loaded.\n\nbetter-clone will:\n");
+        let mut preview = String::from("Blueprint loaded.\n\n");
+        if let Some(description) = &self.meta.description {
+            preview.push_str(&format!("{description}\n\n"));
+        }
+        if let Some(before_msg) = &self.meta.before_msg {
+            preview.push_str(&format!("{before_msg}\n\n"));
+        }
+        preview.push_str("better-clone will:\n");
         let visible_steps: Vec<String> = self
             .steps
             .iter()

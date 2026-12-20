@@ -81,11 +81,14 @@ fn main() -> ExitCode {
 
 fn run_plan(plan: Plan) -> ExitCode {
     match better_clone::ui::confirm_plan(&plan) {
-        Ok(true) => match better_clone::executor::execute(plan) {
+        Ok(true) => match better_clone::executor::execute(plan.clone()) {
             Ok(()) => {
                 println!(
                     "Clone and setup completed successfully. Thank you for using better-clone."
                 );
+                if let Some(after_msg) = &plan.meta.after_msg {
+                    println!("\n{after_msg}");
+                }
                 ExitCode::SUCCESS
             }
             Err(err) => {

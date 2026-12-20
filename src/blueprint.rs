@@ -28,6 +28,10 @@ pub struct Requirement {
 pub struct Meta {
     #[serde(default)]
     pub description: Option<String>,
+    #[serde(default)]
+    pub before_msg: Option<String>,
+    #[serde(default)]
+    pub after_msg: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
@@ -81,6 +85,7 @@ impl Blueprint {
         Plan {
             repo: self.repo,
             commit: self.commit,
+            meta: self.meta,
             requirements: self.requirements,
             steps,
         }

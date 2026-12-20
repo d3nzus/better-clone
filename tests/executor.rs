@@ -2,7 +2,7 @@ use std::fs;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use better_clone::blueprint::Step;
+use better_clone::blueprint::{Meta, Step};
 use better_clone::executor;
 use better_clone::plan::Plan;
 
@@ -33,6 +33,7 @@ fn executes_clone_step() {
     let plan = Plan {
         repo: source.to_string_lossy().into_owned(),
         commit: None,
+        meta: Meta::default(),
         requirements: vec![],
         steps: vec![Step::Clone],
     };

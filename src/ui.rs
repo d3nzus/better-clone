@@ -144,6 +144,20 @@ impl Drop for Status {
 pub fn print_plan_preview(plan: &Plan) {
     let mut out = anstream::stdout().lock();
     let _ = writeln!(out);
+    if let Some(description) = &plan.meta.description {
+        let _ = writeln!(
+            out,
+            "{}{}{}",
+            HEADING.render(),
+            description,
+            HEADING.render_reset()
+        );
+        let _ = writeln!(out);
+    }
+    if let Some(before_msg) = &plan.meta.before_msg {
+        let _ = writeln!(out, "{before_msg}");
+        let _ = writeln!(out);
+    }
     let _ = writeln!(
         out,
         "{}better-clone will:{}",
