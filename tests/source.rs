@@ -1,12 +1,12 @@
 use better_clone::core::blueprint::{self, Step};
 use better_clone::core::repo_ref::RepoRef;
-use better_clone::source::blueprint_helper;
+use better_clone::source::default_blueprint;
 use better_clone::source::{self, RetrieveResult};
 
 #[test]
 fn creates_blueprint_text_for_repo() {
     let repo = RepoRef::parse("https://github.com/example/web-app.git").unwrap();
-    let blueprint = blueprint_helper::create_blueprint(&repo);
+    let blueprint = default_blueprint::create_blueprint(&repo);
     assert_eq!(
         blueprint,
         "\

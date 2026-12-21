@@ -1,7 +1,7 @@
 // Blueprint source trait
 use crate::core::repo_ref::RepoRef;
 
-pub mod blueprint_helper;
+pub mod default_blueprint;
 pub mod in_repo;
 pub mod supabase;
 
@@ -53,7 +53,7 @@ pub fn retrieve_blueprint_with_origin(
         return (RetrieveResult::Err(errors.join("; ")), None);
     }
 
-    let blueprint = blueprint_helper::create_blueprint(repo_ref);
+    let blueprint = default_blueprint::create_blueprint(repo_ref);
     // TODO: send the generated blueprint to supabase for storage.
     (
         RetrieveResult::Found(blueprint),

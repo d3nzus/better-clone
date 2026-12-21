@@ -171,7 +171,7 @@ src/
 │   └── plan.rs          # Plan and preview text
 ├── source/
 │   ├── mod.rs           # Blueprint lookup flow
-│   ├── blueprint_helper.rs  # Default blueprint generation
+│   ├── default_blueprint.rs  # Default blueprint generation
 │   ├── in_repo.rs       # In-repo blueprint lookup
 │   └── supabase.rs      # Database blueprint lookup and syntax tables
 ├── executor/
