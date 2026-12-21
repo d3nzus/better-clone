@@ -1,0 +1,94 @@
+use std::process::ExitCode;
+
+use crate::app::update;
+use crate::core::blueprint;
+use crate::core::plan::Plan;
+use crate::core::repo_ref::RepoRef;
+use crate::executor;
+use crate::frontend::cli::Cli;
+use crate::frontend::ui;
+use crate::source::{self, BlueprintOrigin};
+
+pub fn run(cli: Cli) -> ExitCode {
+    let update_status = ui::start_activity("Checking for updates…");
+    let pending_update = update::check_for_update();
+    update_status.finish_with("Checking complete.");
+    if let Some(latest) = pending_update {
+        eprintln!(
+            "A new version is available: {latest} (you have {})",
+            env!("CARGO_PKG_VERSION")
+        );
+        eprintln!("Run `better-clone --update` to update.");
+        return ExitCode::from(1);
+    }
+
+    match RepoRef::parse(&cli.link) {
+        Ok(repo) => run_repo(&repo),
+        Err(err) => {
+            eprintln!("error: {err}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn run_repo(repo: &RepoRef) -> ExitCode {
+    let search_status = ui::start_status("Searching for blueprint…");
+    let retrieved = source::retrieve_blueprint_with_origin(repo);
+    search_status.finish_with("Blueprint search completed.");
+
+    let retrieved = match retrieved {
+        Ok(retrieved) => retrieved,
+        Err(err) => {
+            eprintln!("error: {err}");
+            return ExitCode::from(1);
+        }
+    };
+
+    let message = match retrieved.origin {
+        BlueprintOrigin::InRepo => "Blueprint loaded from repository",
+        BlueprintOrigin::Supabase => "Blueprint loaded from registry",
+        BlueprintOrigin::Default => {
+            "Trustworthy blueprint not found. Default blueprint loaded (clone only)"
+        }
+    };
+    ui::print_status(message);
+
+    let plan = match blueprint::parse(&retrieved.blueprint) {
+        Ok(plan) => plan,
+        Err(err) => {
+            eprintln!("error: {err}");
+            return ExitCode::from(1);
+        }
+    };
+
+    run_plan(plan)
+}
+
+fn run_plan(plan: Plan) -> ExitCode {
+    match ui::confirm_plan(&plan) {
+        Ok(true) => match executor::execute(plan.clone()) {
+            Ok(()) => {
+                println!(
+                    "Clone and setup completed successfully. Thank you for using better-clone."
+                );
+                if let Some(after_msg) = &plan.meta.after_msg {
+                    println!();
+                    ui::print_meta_note(after_msg);
+                }
+                ExitCode::SUCCESS
+            }
+            Err(err) => {
+                eprintln!("error: {err}");
+                ExitCode::from(1)
+            }
+        },
+        Ok(false) => {
+            println!("cancelled clone.");
+            ExitCode::SUCCESS
+        }
+        Err(err) => {
+            eprintln!("error: {err}");
+            ExitCode::from(1)
+        }
+    }
+}

@@ -158,7 +158,7 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 ```text
 src/
-├── main.rs              # CLI entry point and workflow
+├── main.rs              # CLI entry point and dispatch
 ├── lib.rs
 ├── frontend/
 │   ├── mod.rs
@@ -183,6 +183,7 @@ src/
 │   └── command.rs       # Command template rendering
 ├── app/
 │   ├── mod.rs
+│   ├── run.rs           # Clone workflow orchestration
 │   ├── config.rs        # Platform detection and config storage
 │   └── update.rs        # Self-update handling
 ├── detect.rs            # Planned: suggest steps for repos (stub)

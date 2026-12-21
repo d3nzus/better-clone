@@ -10,7 +10,8 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 | Stage | Module | Responsibility |
 | --- | --- | --- |
-| CLI | `frontend/cli.rs`, `main.rs` | Parse arguments, route to help/version/run, map errors to exit codes |
+| CLI | `frontend/cli.rs`, `main.rs` | Parse arguments, dispatch commands, map errors to exit codes |
+| Workflow | `app/run.rs` | Coordinate update check, lookup, parsing, preview, execution, and upload |
 | Validation | `core/repo_ref.rs` | Parse and validate GitHub links into a `RepoRef` (`owner`, `name`) |
 | Lookup | `source/` | Resolve a blueprint string for a `RepoRef` |
 | Parsing | `core/blueprint.rs` | Deserialize TOML into `Blueprint`, convert to `Plan` |

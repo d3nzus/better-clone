@@ -19,13 +19,20 @@ pub enum BlueprintOrigin {
     Default,
 }
 
-pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
-    retrieve_blueprint_with_origin(repo_ref).0
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RetrievedBlueprint {
+    pub blueprint: String,
+    pub origin: BlueprintOrigin,
 }
 
-pub fn retrieve_blueprint_with_origin(
-    repo_ref: &RepoRef,
-) -> (RetrieveResult, Option<BlueprintOrigin>) {
+pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
+    match retrieve_blueprint_with_origin(repo_ref) {
+        Ok(retrieved) => RetrieveResult::Found(retrieved.blueprint),
+        Err(err) => RetrieveResult::Err(err),
+    }
+}
+
+pub fn retrieve_blueprint_with_origin(repo_ref: &RepoRef) -> Result<RetrievedBlueprint, String> {
     let mut errors = Vec::new();
 
     for (name, origin, result) in [
@@ -42,7 +49,7 @@ pub fn retrieve_blueprint_with_origin(
     ] {
         match result {
             RetrieveResult::Found(blueprint) => {
-                return (RetrieveResult::Found(blueprint), Some(origin));
+                return Ok(RetrievedBlueprint { blueprint, origin });
             }
             RetrieveResult::NotFound => {}
             RetrieveResult::Err(err) => errors.push(format!("{name} error: {err}")),
@@ -50,13 +57,12 @@ pub fn retrieve_blueprint_with_origin(
     }
 
     if !errors.is_empty() {
-        return (RetrieveResult::Err(errors.join("; ")), None);
+        return Err(errors.join("; "));
     }
 
     let blueprint = default_blueprint::create_blueprint(repo_ref);
-    // TODO: send the generated blueprint to supabase for storage.
-    (
-        RetrieveResult::Found(blueprint),
-        Some(BlueprintOrigin::Default),
-    )
+    Ok(RetrievedBlueprint {
+        blueprint,
+        origin: BlueprintOrigin::Default,
+    })
 }
