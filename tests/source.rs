@@ -1,5 +1,5 @@
-use better_clone::blueprint::{self, Step};
-use better_clone::repo_ref::RepoRef;
+use better_clone::core::blueprint::{self, Step};
+use better_clone::core::repo_ref::RepoRef;
 use better_clone::source::blueprint_helper;
 use better_clone::source::{self, RetrieveResult};
 

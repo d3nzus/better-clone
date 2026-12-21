@@ -2,9 +2,9 @@ use std::fs;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use better_clone::blueprint::{Meta, Step};
+use better_clone::core::blueprint::{Meta, Step};
+use better_clone::core::plan::Plan;
 use better_clone::executor;
-use better_clone::plan::Plan;
 
 #[test]
 fn executes_clone_step() {

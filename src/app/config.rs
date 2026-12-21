@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use crate::ui;
+use crate::frontend::ui;
 
 #[derive(Debug, Default, Deserialize, Serialize)]
 struct Config {

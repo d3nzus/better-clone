@@ -1,7 +1,7 @@
 // Blueprint + Step types (serde)
 use serde::Deserialize;
 
-use crate::plan::Plan;
+use crate::core::plan::Plan;
 
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 pub struct Blueprint {

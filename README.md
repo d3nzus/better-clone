@@ -146,12 +146,12 @@ When no blueprint is found in the repository or registry, `better-clone` reports
 link ──► validate ──► find blueprint ──► parse ──► preview ──► approve ──► run
 ```
 
-1. `cli.rs` reads the command-line arguments.
-2. `repo_ref.rs` validates and normalizes the GitHub link.
+1. `frontend/cli.rs` reads the command-line arguments.
+2. `core/repo_ref.rs` validates and normalizes the GitHub link.
 3. `source/` looks for a blueprint in the repo, then database, or builds a default one.
-4. `blueprint.rs` parses the TOML into a `Plan`.
-5. `plan.rs` creates the human-readable preview.
-6. `ui.rs` asks for approval.
+4. `core/blueprint.rs` parses the TOML into a `Plan`.
+5. `core/plan.rs` creates the human-readable preview.
+6. `frontend/ui.rs` asks for approval.
 7. `executor/` runs the approved steps in order.
 
 ## Project layout
@@ -160,16 +160,20 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 src/
 ├── main.rs              # CLI entry point and workflow
 ├── lib.rs
-├── cli.rs               # Argument definitions
-├── repo_ref.rs          # GitHub link parsing and validation
-├── blueprint.rs         # Blueprint and Step types (serde)
+├── frontend/
+│   ├── mod.rs
+│   ├── cli.rs           # Argument definitions
+│   └── ui.rs            # Approval prompt and terminal helpers
+├── core/
+│   ├── mod.rs
+│   ├── repo_ref.rs      # GitHub link parsing and validation
+│   ├── blueprint.rs     # Blueprint and Step types (serde)
+│   └── plan.rs          # Plan and preview text
 ├── source/
 │   ├── mod.rs           # Blueprint lookup flow
 │   ├── blueprint_helper.rs  # Default blueprint generation
 │   ├── in_repo.rs       # In-repo blueprint lookup
 │   └── supabase.rs      # Database blueprint lookup and syntax tables
-├── plan.rs              # Plan and preview text
-├── ui.rs                # Approval prompt and terminal helpers
 ├── executor/
 │   ├── mod.rs           # Step execution loop
 │   ├── clone.rs         # git clone step
@@ -177,8 +181,10 @@ src/
 │   ├── install.rs       # Dependency installation
 │   ├── verify.rs        # Dependency version checks
 │   └── command.rs       # Command template rendering
-├── config.rs            # Platform detection
-├── update.rs            # Self-update handling
+├── app/
+│   ├── mod.rs
+│   ├── config.rs        # Platform detection and config storage
+│   └── update.rs        # Self-update handling
 ├── detect.rs            # Planned: suggest steps for repos (stub)
 ├── trust.rs             # Planned: hash and signature checks (stub)
 └── error.rs             # Planned: shared error types (stub)

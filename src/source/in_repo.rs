@@ -1,4 +1,4 @@
-use crate::repo_ref::RepoRef;
+use crate::core::repo_ref::RepoRef;
 
 use super::RetrieveResult;
 

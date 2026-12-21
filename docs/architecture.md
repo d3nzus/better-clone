@@ -10,12 +10,12 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 | Stage | Module | Responsibility |
 | --- | --- | --- |
-| CLI | `cli.rs`, `main.rs` | Parse arguments, route to help/version/run, map errors to exit codes |
-| Validation | `repo_ref.rs` | Parse and validate GitHub links into a `RepoRef` (`owner`, `name`) |
+| CLI | `frontend/cli.rs`, `main.rs` | Parse arguments, route to help/version/run, map errors to exit codes |
+| Validation | `core/repo_ref.rs` | Parse and validate GitHub links into a `RepoRef` (`owner`, `name`) |
 | Lookup | `source/` | Resolve a blueprint string for a `RepoRef` |
-| Parsing | `blueprint.rs` | Deserialize TOML into `Blueprint`, convert to `Plan` |
-| Preview | `plan.rs` | Render a human-readable preview of a `Plan` |
-| Approval | `ui.rs` | Print preview and ask `Continue? [y/N]` |
+| Parsing | `core/blueprint.rs` | Deserialize TOML into `Blueprint`, convert to `Plan` |
+| Preview | `core/plan.rs` | Render a human-readable preview of a `Plan` |
+| Approval | `frontend/ui.rs` | Print preview and ask `Continue? [y/N]` |
 | Execution | `executor/` | Run steps in order |
 
 ## Blueprint lookup (`src/source/`)

@@ -1,4 +1,4 @@
-use crate::repo_ref::RepoRef;
+use crate::core::repo_ref::RepoRef;
 use serde::Deserialize;
 
 use super::RetrieveResult;
@@ -148,7 +148,7 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
         return RetrieveResult::NotFound;
     };
 
-    if !row.trustworthy && !crate::config::trust() {
+    if !row.trustworthy && !crate::app::config::trust() {
         return RetrieveResult::NotFound;
     }
 

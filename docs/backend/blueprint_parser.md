@@ -1,6 +1,6 @@
 # Blueprint Parser
 
-`src/blueprint.rs` deserializes a TOML blueprint into a `Blueprint` and converts it into a `Plan`. Parsing is lenient on optional and unknown fields, and strict on known field types and step types.
+`src/core/blueprint.rs` deserializes a TOML blueprint into a `Blueprint` and converts it into a `Plan`. Parsing is lenient on optional and unknown fields, and strict on known field types and step types.
 
 ## Entry points
 
@@ -72,6 +72,6 @@ Tests live in `tests/blueprint.rs`; the canonical sample is `tests/sample_bluepr
 ## Adding a step type
 
 1. Add a variant to `Step` with its fields and serde defaults.
-2. Handle it in `Plan::describe_step` (`src/plan.rs`) for the preview.
+2. Handle it in `Plan::describe_step` (`src/core/plan.rs`) for the preview.
 3. Handle it in `executor/mod.rs` (and a new submodule if needed), or leave it as a no-op until implemented.
 4. Update tests, `tests/sample_blueprint.toml`, README, and this doc.

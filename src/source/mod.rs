@@ -1,5 +1,5 @@
 // Blueprint source trait
-use crate::repo_ref::RepoRef;
+use crate::core::repo_ref::RepoRef;
 
 pub mod blueprint_helper;
 pub mod in_repo;

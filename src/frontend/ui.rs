@@ -5,7 +5,7 @@ use std::time::Duration;
 use anstyle::{Color, RgbColor, Style};
 use indicatif::{ProgressBar, ProgressStyle};
 
-use crate::plan::Plan;
+use crate::core::plan::Plan;
 
 const ACCENT: Style = Style::new().fg_color(Some(Color::Rgb(RgbColor(0xe8, 0xa3, 0x3d))));
 const MUTED: Style = Style::new().fg_color(Some(Color::Rgb(RgbColor(0x8b, 0x94, 0x9e))));

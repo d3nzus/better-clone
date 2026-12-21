@@ -5,9 +5,9 @@ mod copy_file;
 mod install;
 mod verify;
 
-use crate::blueprint::{Requirement, Step};
-use crate::plan::Plan;
-use crate::ui;
+use crate::core::blueprint::{Requirement, Step};
+use crate::core::plan::Plan;
+use crate::frontend::ui;
 use clone::{clone_repo, clone_url};
 use copy_file::copy_file;
 pub use install::install_dependency;
