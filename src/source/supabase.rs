@@ -93,33 +93,56 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
         return RetrieveResult::NotFound;
     };
 
-    let url = format!(
+    // url with both author and repo
+    let author_repo_url = format!(
         "{BLUEPRINTS_URL}?author=eq.{}&repo-name=eq.{}&select=blueprint-string,trustworthy&limit=1",
         repo_ref.owner, repo_ref.name
     );
 
-    let response = ureq::get(&url)
-        .set("apikey", &key)
-        .set("Authorization", &format!("Bearer {key}"))
-        .call();
+    // url with only repo
+    let repo_url = format!(
+        "{BLUEPRINTS_URL}?repo-name=eq.{}&select=blueprint-string,trustworthy&limit=1",
+        repo_ref.name
+    );
 
-    let rows: Vec<BlueprintRow> = match response {
-        Ok(response) => match response.into_json() {
-            Ok(rows) => rows,
-            Err(err) => {
-                return RetrieveResult::Err(format!("failed to parse supabase response: {err}"));
+    let fetch = |url: &str| -> Result<Vec<BlueprintRow>, RetrieveResult> {
+        let response = ureq::get(url)
+            .set("apikey", &key)
+            .set("Authorization", &format!("Bearer {key}"))
+            .call();
+
+        match response {
+            Ok(response) => match response.into_json() {
+                Ok(rows) => Ok(rows),
+                Err(err) => Err(RetrieveResult::Err(format!(
+                    "failed to parse supabase response: {err}"
+                ))),
+            },
+            Err(ureq::Error::Status(code, response)) => {
+                let body = response.into_string().unwrap_or_default();
+                Err(RetrieveResult::Err(format!(
+                    "supabase request failed with status {code}: {body}"
+                )))
             }
-        },
-        Err(ureq::Error::Status(code, response)) => {
-            let body = response.into_string().unwrap_or_default();
-            return RetrieveResult::Err(format!(
-                "supabase request failed with status {code}: {body}"
-            ));
-        }
-        Err(err) => {
-            return RetrieveResult::Err(format!("supabase request failed: {err}"));
+            Err(err) => Err(RetrieveResult::Err(format!(
+                "supabase request failed: {err}"
+            ))),
         }
     };
+
+    // check both author and repo first
+    let mut rows = match fetch(&author_repo_url) {
+        Ok(rows) => rows,
+        Err(err) => return err,
+    };
+
+    // if not found, fall back to repo only
+    if rows.is_empty() {
+        rows = match fetch(&repo_url) {
+            Ok(rows) => rows,
+            Err(err) => return err,
+        };
+    }
 
     let Some(row) = rows.into_iter().next() else {
         return RetrieveResult::NotFound;
