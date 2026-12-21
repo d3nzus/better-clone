@@ -66,3 +66,7 @@ pub fn retrieve_blueprint_with_origin(repo_ref: &RepoRef) -> Result<RetrievedBlu
         origin: BlueprintOrigin::Default,
     })
 }
+
+pub fn upload_default_blueprint(repo_ref: &RepoRef, blueprint_string: &str) -> Result<(), String> {
+    supabase::upload_blueprint(repo_ref, blueprint_string)
+}

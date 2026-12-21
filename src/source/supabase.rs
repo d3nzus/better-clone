@@ -88,6 +88,30 @@ struct BlueprintRow {
     trustworthy: bool,
 }
 
+pub fn upload_blueprint(repo_ref: &RepoRef, blueprint_string: &str) -> Result<(), String> {
+    let key = public_key().ok_or_else(|| "supabase public key is not configured".to_string())?;
+    let payload = serde_json::json!({
+        "author": repo_ref.owner.as_str(),
+        "repo-name": repo_ref.name.as_str(),
+        "blueprint-string": blueprint_string,
+        "trustworthy": false,
+    });
+
+    match ureq::post(BLUEPRINTS_URL)
+        .set("apikey", &key)
+        .set("Authorization", &format!("Bearer {key}"))
+        .set("Prefer", "return=minimal")
+        .send_json(payload)
+    {
+        Ok(_) => Ok(()),
+        Err(ureq::Error::Status(code, response)) => {
+            let body = response.into_string().unwrap_or_default();
+            Err(format!("supabase upload failed with status {code}: {body}"))
+        }
+        Err(err) => Err(format!("supabase upload failed: {err}")),
+    }
+}
+
 pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
     let Some(key) = public_key() else {
         return RetrieveResult::NotFound;

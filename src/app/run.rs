@@ -61,10 +61,12 @@ fn run_repo(repo: &RepoRef) -> ExitCode {
         }
     };
 
-    run_plan(plan)
+    let default_blueprint = (retrieved.origin == BlueprintOrigin::Default)
+        .then_some((repo, retrieved.blueprint.as_str()));
+    run_plan(plan, default_blueprint)
 }
 
-fn run_plan(plan: Plan) -> ExitCode {
+fn run_plan(plan: Plan, default_blueprint: Option<(&RepoRef, &str)>) -> ExitCode {
     match ui::confirm_plan(&plan) {
         Ok(true) => match executor::execute(plan.clone()) {
             Ok(()) => {
@@ -74,6 +76,11 @@ fn run_plan(plan: Plan) -> ExitCode {
                 if let Some(after_msg) = &plan.meta.after_msg {
                     println!();
                     ui::print_meta_note(after_msg);
+                }
+                if let Some((repo, blueprint)) = default_blueprint {
+                    if let Err(err) = source::upload_default_blueprint(repo, blueprint) {
+                        ui::print_warning(&format!("failed to upload default blueprint: {err}"));
+                    }
                 }
                 ExitCode::SUCCESS
             }

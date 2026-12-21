@@ -10,6 +10,8 @@ Blueprints are stored in the `blueprints` table and queried through the Supabase
 
 If no row matches, lookup returns `NotFound`. If the matched row has `trustworthy = false`, lookup also returns `NotFound`, so the caller falls back to the default blueprint.
 
+When the default blueprint is used and setup completes successfully, the generated blueprint is uploaded to `blueprints` with `author`, `repo-name`, `blueprint-string`, and `trustworthy = false`.
+
 Other tables queried by the same REST client:
 
 - `app_config` — `key = 'latest_version'` returns `value`, used by update checks.
