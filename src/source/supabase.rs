@@ -1,7 +1,8 @@
-use crate::core::repo_ref::RepoRef;
 use serde::Deserialize;
 
-use super::RetrieveResult;
+use crate::app::config;
+use crate::core::repo_ref::RepoRef;
+use crate::source::RetrieveResult;
 
 const BLUEPRINTS_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/blueprints";
 const APP_CONFIG_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/app_config";
@@ -172,7 +173,7 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
         return RetrieveResult::NotFound;
     };
 
-    if !row.trustworthy && !crate::app::config::trust() {
+    if !row.trustworthy && !config::trust() {
         return RetrieveResult::Untrustworthy;
     }
 

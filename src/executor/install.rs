@@ -1,9 +1,9 @@
 use std::process::Command;
 
-use super::command::render_command;
-use super::verify::verify_dependencies;
 use crate::app::config;
 use crate::core::blueprint::validate_tool_name;
+use crate::executor::command::render_command;
+use crate::executor::verify::verify_dependencies;
 use crate::source::supabase::install_syntax;
 
 pub fn install_dependency(tool: &str, min_version: Option<&str>) -> Result<String, String> {

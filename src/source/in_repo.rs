@@ -1,6 +1,5 @@
 use crate::core::repo_ref::RepoRef;
-
-use super::RetrieveResult;
+use crate::source::RetrieveResult;
 
 const BLUEPRINT_FILE: &str = "better-clone.toml";
 
