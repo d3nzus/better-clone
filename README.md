@@ -72,7 +72,7 @@ Accepted link formats:
 | HTTPS | `https://github.com/owner/repo` |
 | HTTPS with `.git` | `https://github.com/owner/repo.git` |
 | SCP-style SSH | `git@github.com:owner/repo.git` |
-| SSH URL | `ssh://git@github.com:owner/repo.git` |
+| SSH URL | `ssh://git@github.com/owner/repo.git` |
 
 ### Configuration
 
