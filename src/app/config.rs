@@ -129,8 +129,12 @@ fn get_value(variable: &str) {
     };
     let config = load();
     let description = match variable.as_str() {
-        "platform" => "platform is checked on your first clone and is immutable to the user. It determines the behavior of certain steps.",
-        "trust" => "trust toggles trust mode. When turned on, better-clone accepts unverified blueprints from registry.",
+        "platform" => {
+            "platform is checked on your first clone and is immutable to the user. It determines the behavior of certain steps."
+        }
+        "trust" => {
+            "trust toggles trust mode. When turned on, better-clone accepts unverified blueprints from registry."
+        }
         "infer" => "infer toggles inference mode. Inference mode is an experimental feature.",
         _ => "invalid variable",
     };
