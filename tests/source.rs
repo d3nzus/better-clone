@@ -6,7 +6,7 @@ use better_clone::source::{self, RetrieveResult};
 #[test]
 fn creates_blueprint_text_for_repo() {
     let repo = RepoRef::parse("https://github.com/example/web-app.git").unwrap();
-    let blueprint = create_blueprint::create_blueprint(&repo);
+    let blueprint = create_blueprint::create_blueprint(&repo, false);
     assert_eq!(
         blueprint,
         "\
@@ -17,6 +17,14 @@ repo = \"github.com/example/web-app\"
 type = \"clone\"
 "
     );
+}
+
+#[test]
+fn infer_mode_falls_back_to_default_blueprint() {
+    let repo = RepoRef::parse("https://github.com/example/web-app").unwrap();
+    let blueprint = create_blueprint::create_blueprint(&repo, true);
+    assert!(blueprint.contains("repo = \"github.com/example/web-app\""));
+    assert!(blueprint.contains("type = \"clone\""));
 }
 
 #[test]

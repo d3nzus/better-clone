@@ -1,4 +1,5 @@
 // Blueprint source trait
+use crate::app::config;
 use crate::core::repo_ref::RepoRef;
 
 pub mod create_blueprint;
@@ -69,7 +70,7 @@ pub fn retrieve_blueprint_with_origin(repo_ref: &RepoRef) -> Result<RetrievedBlu
         return Err(errors.join("; "));
     }
 
-    let blueprint = create_blueprint::create_blueprint(repo_ref);
+    let blueprint = create_blueprint::create_blueprint(repo_ref, config::infer());
     Ok(RetrievedBlueprint {
         blueprint,
         origin: BlueprintOrigin::Default,

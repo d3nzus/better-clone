@@ -173,7 +173,7 @@ src/
 │   ├── mod.rs           # Blueprint lookup flow
 │   ├── create_blueprint.rs   # Default blueprint generation
 │   ├── in_repo.rs       # In-repo blueprint lookup
-|   ├── infer_blueprint.rs   # Connect to better-blueprint and run inference
+|   ├── infer_blueprint.rs   # Blueprint inference (planned; currently a stub)
 │   └── supabase.rs      # Database blueprint lookup and syntax tables
 ├── executor/
 │   ├── mod.rs           # Step execution loop
