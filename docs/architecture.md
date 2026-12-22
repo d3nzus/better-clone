@@ -24,10 +24,10 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 `retrieve_blueprint` checks sources in order:
 
 1. **In-repo** (`in_repo.rs`) — fetches `better-clone.toml` from the root of the `main` branch (`https://raw.githubusercontent.com/<owner>/<repo>/main/better-clone.toml`); a `404` means not found
-2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table; if none exists, it falls back to a `trustworthy = true` row with the same `repo-name` from another author to support forks. An untrustworthy row for the requested author is treated as untrustworthy unless trust mode is enabled, falling back to the default blueprint
-3. **Default** (`create_blueprint.rs`) — generates a minimal `clone`-only blueprint
+2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table, ordered by `trustworthy` descending; if no exact row exists, it falls back to a `trustworthy = true` row with the same `repo-name` from another author to support forks, ordered by `author` ascending. An untrustworthy exact-author row returns `Untrustworthy` unless trust mode is enabled (in which case it is accepted as `Found`)
+3. **Default** (`create_blueprint.rs`) — generates a minimal `clone`-only blueprint; when `infer` mode is enabled it first tries `infer_blueprint.rs` (currently a stub that errors) and falls back to the clone-only blueprint
 
-Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Untrustworthy`, `Err(String)`). Sources are checked in order and the first `Found` wins immediately. If no source has a blueprint, errors from any failing sources are reported together; if there are no errors, the CLI warns that no blueprint was found, generates the default blueprint in memory, and passes it through the same parser. If setup completes using the generated blueprint, it is uploaded to Supabase with `trustworthy = false`, unless Supabase already returned an untrustworthy row for that repository.
+Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Untrustworthy`, `Err(String)`). Sources are checked in order and the first `Found` wins immediately. Errors from failing sources are reported together and abort the lookup. If there are no errors and no source returns `Found`, the default blueprint is generated in memory and passed through the same parser. If setup completes using the generated blueprint, it is uploaded to Supabase with `trustworthy = false`, unless Supabase already returned an untrustworthy exact-author row for that repository.
 
 ## Data model
 
@@ -42,11 +42,19 @@ Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Untrustworth
 
 Nothing runs before the user approves the preview. Inputs are normalized by `RepoRef` before use, and the executor invokes `git clone` via `Command` arguments rather than a shell.
 
-Today `Step::Clone`, `Step::Verify`, `Step::Install`, and `Step::CopyFile` execute. When `requirements` is non-empty, conversion inserts `Step::Verify` at the start of the plan, so verification happens before `clone` and appears in the preview; requirement tool names are validated as command names to prevent path-based command execution. After `clone`, the executor changes the process working directory into the cloned repository, so `copy_file` paths resolve inside it. `Step::DockerBuild` and `Step::Run` are accepted by the parser and preview but skipped by the executor.
+Today `Step::Clone`, `Step::Verify`, `Step::Install`, and `Step::CopyFile` execute. When `requirements` is non-empty, conversion inserts `Step::Verify` at the start of the plan, so verification happens before `clone` and appears in the preview; requirement tool names are validated as command names to prevent path-based command execution. After `clone`, the executor changes the process working directory into the cloned repository, so `copy_file` paths resolve inside it. `Step::DockerBuild` and `Step::Run` are accepted by the parser and preview but skipped by the executor. After successful setup with a generated default blueprint, the workflow uploads it to Supabase as untrustworthy (unless an untrustworthy exact-author row already exists); upload failures are shown as a warning and do not fail the command.
+
+## Configuration
+
+`app/config.rs` stores user settings in `config.toml` under the platform config directory:
+
+- `platform` — detected on first use and read-only; used by install/verify steps.
+- `trust` — when true, accepts unverified exact-author blueprints from the registry. Cross-author fallback always requires `trustworthy = true`.
+- `infer` — experimental inference switch; inference is not implemented yet.
 
 ## Planned modules
 
-- `detect.rs` — inspect a cloned repo and suggest steps.
+- `source/infer_blueprint.rs` — infer a blueprint (currently a stub returning an error).
 - `trust.rs` — blueprint hash and signature checks.
 - `error.rs` — shared error types (currently errors are `String`).
 

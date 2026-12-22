@@ -8,7 +8,7 @@
 pub fn parse(input: &str) -> Result<Plan, String> = Blueprint::parse(input).map(Blueprint::into_plan)
 ```
 
-- `Blueprint::parse(&str) -> Result<Blueprint, String>` — TOML deserialization only.
+- `Blueprint::parse(&str) -> Result<Blueprint, String>` — deserializes TOML, validates requirement tool names, and rejects explicit `verify` steps.
 - `Blueprint::into_plan(self) -> Plan` — drops `schema`, keeps `repo`, `commit`, `meta`, `requirements`, `steps`, and inserts a `Step::Verify` at the start of `steps` when `requirements` is non-empty.
 
 ## Schema
@@ -65,7 +65,7 @@ Optional fields use `#[serde(default)]`. Unknown `type` values and malformed kno
 
 ## Validation status
 
-Current checks are structural plus requirement tool-name validation: required fields, known step types, field types, and `requirements[].tool` must be a plain command name (no path separators, whitespace, or leading `.`/`-`) to prevent path-based command execution. Blueprints cannot declare an explicit `verify` step; when `requirements` is non-empty, conversion inserts `Step::Verify` at the start of the plan so it appears in the preview and runs before the other steps. There is no semantic validation yet for non-empty `steps`, `schema` version support, `repo` matching the requested link, or `commit` format.
+Current checks are structural plus requirement tool-name validation: required fields, known step types, field types, and `requirements[].tool` must be a plain command name (no path separators, whitespace, or leading `.`/`-`) to prevent path-based command execution. Blueprints cannot declare an explicit `verify` step; when `requirements` is non-empty, conversion inserts `Step::Verify` at the start of the plan so it appears in the preview and runs before the other steps. There is no semantic validation yet for non-empty `steps`, `schema` version support, `repo` matching the requested link, or `commit` format. The parser itself does not require `repo` to match the requested link; the workflow in `src/app/run.rs` pins `Plan::repo` to the user-supplied repository before preview and execution, so a registry blueprint for a fork clones the requested fork.
 
 Tests live in `tests/blueprint.rs`; the canonical sample is `tests/sample_blueprint.toml`.
 
