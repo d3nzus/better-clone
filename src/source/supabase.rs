@@ -89,6 +89,36 @@ struct BlueprintRow {
     trustworthy: bool,
 }
 
+fn author_repo_url(repo_ref: &RepoRef) -> String {
+    format!(
+        "{BLUEPRINTS_URL}?author=eq.{}&repo-name=eq.{}&select=blueprint-string,trustworthy&order=trustworthy.desc&limit=1",
+        repo_ref.owner, repo_ref.name
+    )
+}
+
+fn fallback_repo_url(repo_ref: &RepoRef) -> String {
+    format!(
+        "{BLUEPRINTS_URL}?repo-name=eq.{}&trustworthy=eq.true&select=blueprint-string,trustworthy&order=author.asc&limit=1",
+        repo_ref.name
+    )
+}
+
+fn resolve_exact_row(rows: Vec<BlueprintRow>, trust_mode: bool) -> Option<RetrieveResult> {
+    let row = rows.into_iter().next()?;
+    if !row.trustworthy && !trust_mode {
+        Some(RetrieveResult::Untrustworthy)
+    } else {
+        Some(RetrieveResult::Found(row.blueprint_string))
+    }
+}
+
+fn resolve_fallback_row(rows: Vec<BlueprintRow>) -> RetrieveResult {
+    rows.into_iter()
+        .find(|row| row.trustworthy)
+        .map(|row| RetrieveResult::Found(row.blueprint_string))
+        .unwrap_or(RetrieveResult::NotFound)
+}
+
 pub fn upload_blueprint(repo_ref: &RepoRef, blueprint_string: &str) -> Result<(), String> {
     let key = public_key().ok_or_else(|| "supabase public key is not configured".to_string())?;
     let payload = serde_json::json!({
@@ -118,18 +148,6 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
         return RetrieveResult::NotFound;
     };
 
-    // url with both author and repo
-    let author_repo_url = format!(
-        "{BLUEPRINTS_URL}?author=eq.{}&repo-name=eq.{}&select=blueprint-string,trustworthy&limit=1",
-        repo_ref.owner, repo_ref.name
-    );
-
-    // url with only repo
-    let repo_url = format!(
-        "{BLUEPRINTS_URL}?repo-name=eq.{}&select=blueprint-string,trustworthy&limit=1",
-        repo_ref.name
-    );
-
     let fetch = |url: &str| -> Result<Vec<BlueprintRow>, RetrieveResult> {
         let response = ureq::get(url)
             .set("apikey", &key)
@@ -155,27 +173,79 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
         }
     };
 
-    // check both author and repo first
-    let mut rows = match fetch(&author_repo_url) {
+    // Check both author and repo first.
+    let exact_rows = match fetch(&author_repo_url(repo_ref)) {
         Ok(rows) => rows,
         Err(err) => return err,
     };
-
-    // if not found, fall back to repo only
-    if rows.is_empty() {
-        rows = match fetch(&repo_url) {
-            Ok(rows) => rows,
-            Err(err) => return err,
-        };
+    if let Some(result) = resolve_exact_row(exact_rows, config::trust()) {
+        return result;
     }
 
-    let Some(row) = rows.into_iter().next() else {
-        return RetrieveResult::NotFound;
+    // Fall back to a trusted blueprint with the same repo name, supporting forks
+    // published under a different author.
+    let fallback_rows = match fetch(&fallback_repo_url(repo_ref)) {
+        Ok(rows) => rows,
+        Err(err) => return err,
     };
+    resolve_fallback_row(fallback_rows)
+}
 
-    if !row.trustworthy && !config::trust() {
-        return RetrieveResult::Untrustworthy;
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(blueprint: &str, trustworthy: bool) -> BlueprintRow {
+        BlueprintRow {
+            blueprint_string: blueprint.to_string(),
+            trustworthy,
+        }
     }
 
-    RetrieveResult::Found(row.blueprint_string)
+    #[test]
+    fn builds_blueprint_lookup_urls() {
+        let repo = RepoRef::parse("https://github.com/example/web-app").unwrap();
+        assert_eq!(
+            author_repo_url(&repo),
+            format!(
+                "{BLUEPRINTS_URL}?author=eq.example&repo-name=eq.web-app&select=blueprint-string,trustworthy&order=trustworthy.desc&limit=1"
+            )
+        );
+        assert_eq!(
+            fallback_repo_url(&repo),
+            format!(
+                "{BLUEPRINTS_URL}?repo-name=eq.web-app&trustworthy=eq.true&select=blueprint-string,trustworthy&order=author.asc&limit=1"
+            )
+        );
+    }
+
+    #[test]
+    fn resolves_exact_rows_according_to_trust_mode() {
+        let rows = vec![row("blueprint", false)];
+        assert_eq!(
+            resolve_exact_row(rows, false),
+            Some(RetrieveResult::Untrustworthy)
+        );
+
+        let rows = vec![row("blueprint", false)];
+        assert_eq!(
+            resolve_exact_row(rows, true),
+            Some(RetrieveResult::Found("blueprint".to_string()))
+        );
+
+        assert_eq!(resolve_exact_row(Vec::new(), false), None);
+    }
+
+    #[test]
+    fn fallback_only_accepts_trustworthy_rows() {
+        assert_eq!(
+            resolve_fallback_row(vec![row("blueprint", true)]),
+            RetrieveResult::Found("blueprint".to_string())
+        );
+        assert_eq!(
+            resolve_fallback_row(vec![row("blueprint", false)]),
+            RetrieveResult::NotFound
+        );
+        assert_eq!(resolve_fallback_row(Vec::new()), RetrieveResult::NotFound);
+    }
 }

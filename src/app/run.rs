@@ -53,18 +53,23 @@ fn run_repo(repo: &RepoRef) -> ExitCode {
     };
     ui::print_status(message);
 
-    let plan = match blueprint::parse(&retrieved.blueprint) {
+    let mut plan = match blueprint::parse(&retrieved.blueprint) {
         Ok(plan) => plan,
         Err(err) => {
             eprintln!("error: {err}");
             return ExitCode::from(1);
         }
     };
+    pin_plan_repo(&mut plan, repo);
 
     let default_blueprint = (retrieved.origin == BlueprintOrigin::Default
         && retrieved.should_upload)
         .then_some((repo, retrieved.blueprint.as_str()));
     run_plan(plan, default_blueprint)
+}
+
+fn pin_plan_repo(plan: &mut Plan, repo: &RepoRef) {
+    plan.repo = format!("github.com/{}", repo.slug());
 }
 
 fn run_plan(plan: Plan, default_blueprint: Option<(&RepoRef, &str)>) -> ExitCode {
@@ -98,5 +103,29 @@ fn run_plan(plan: Plan, default_blueprint: Option<(&RepoRef, &str)>) -> ExitCode
             eprintln!("error: {err}");
             ExitCode::from(1)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn pins_plan_repo_to_requested_repo() {
+        let repo = RepoRef::parse("https://github.com/fork/web-app").unwrap();
+        let mut plan = blueprint::parse(
+            "\
+schema = 1
+repo = \"github.com/upstream/web-app\"
+
+[[steps]]
+type = \"clone\"
+",
+        )
+        .unwrap();
+
+        pin_plan_repo(&mut plan, &repo);
+
+        assert_eq!(plan.repo, "github.com/fork/web-app");
     }
 }

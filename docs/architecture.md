@@ -24,7 +24,7 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 `retrieve_blueprint` checks sources in order:
 
 1. **In-repo** (`in_repo.rs`) — fetches `better-clone.toml` from the root of the `main` branch (`https://raw.githubusercontent.com/<owner>/<repo>/main/better-clone.toml`); a `404` means not found
-2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table; rows where `trustworthy` is false are treated as not found, falling back to the default blueprint
+2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table; if none exists, it falls back to a `trustworthy = true` row with the same `repo-name` from another author to support forks. An untrustworthy row for the requested author is treated as untrustworthy unless trust mode is enabled, falling back to the default blueprint
 3. **Default** (`create_blueprint.rs`) — generates a minimal `clone`-only blueprint
 
 Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Untrustworthy`, `Err(String)`). Sources are checked in order and the first `Found` wins immediately. If no source has a blueprint, errors from any failing sources are reported together; if there are no errors, the CLI warns that no blueprint was found, generates the default blueprint in memory, and passes it through the same parser. If setup completes using the generated blueprint, it is uploaded to Supabase with `trustworthy = false`, unless Supabase already returned an untrustworthy row for that repository.
@@ -36,7 +36,7 @@ Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Untrustworth
 - `Plan` — executable form (`repo`, `commit`, `requirements`, `steps`); created by `Blueprint::into_plan`.
 - `Step` — tagged enum (`clone`, `verify`, `install`, `copy_file`, `docker_build`, `run`). `Blueprint::into_plan` inserts `verify` at the start of the plan when `requirements` is non-empty; blueprints cannot declare `verify` explicitly.
 
-`Blueprint` owns the format; `Plan` is the unit passed to preview and executor.
+`Blueprint` owns the format; `Plan` is the unit passed to preview and executor. Regardless of blueprint source, `Plan::repo` is pinned to the repository link supplied by the user before preview, so a registry blueprint for a fork always clones the requested fork rather than the blueprint author's repository.
 
 ## Execution and safety
 
