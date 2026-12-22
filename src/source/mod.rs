@@ -3,8 +3,8 @@ use crate::core::repo_ref::RepoRef;
 
 pub mod create_blueprint;
 pub mod in_repo;
-pub mod supabase;
 pub mod infer_blueprint;
+pub mod supabase;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum RetrieveResult {
