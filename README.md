@@ -171,8 +171,9 @@ src/
 │   └── plan.rs          # Plan and preview text
 ├── source/
 │   ├── mod.rs           # Blueprint lookup flow
-│   ├── default_blueprint.rs  # Default blueprint generation
+│   ├── create_blueprint.rs   # Default blueprint generation
 │   ├── in_repo.rs       # In-repo blueprint lookup
+|   ├── infer_blueprint.rs   # Connect to better-blueprint and run inference
 │   └── supabase.rs      # Database blueprint lookup and syntax tables
 ├── executor/
 │   ├── mod.rs           # Step execution loop
@@ -186,7 +187,6 @@ src/
 │   ├── run.rs           # Clone workflow orchestration
 │   ├── config.rs        # Platform detection and config storage
 │   └── update.rs        # Self-update handling
-├── detect.rs            # Planned: suggest steps for repos (stub)
 ├── trust.rs             # Planned: hash and signature checks (stub)
 └── error.rs             # Planned: shared error types (stub)
 tests/
