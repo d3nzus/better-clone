@@ -10,12 +10,13 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 | Stage | Module | Responsibility |
 | --- | --- | --- |
-| CLI | `cli.rs`, `main.rs` | Parse arguments, route to help/version/run, map errors to exit codes |
-| Validation | `repo_ref.rs` | Parse and validate GitHub links into a `RepoRef` (`owner`, `name`) |
+| CLI | `frontend/cli.rs`, `main.rs` | Parse arguments, dispatch commands, map errors to exit codes |
+| Workflow | `app/run.rs` | Coordinate update check, lookup, parsing, preview, execution, and upload |
+| Validation | `core/repo_ref.rs` | Parse and validate GitHub links into a `RepoRef` (`owner`, `name`) |
 | Lookup | `source/` | Resolve a blueprint string for a `RepoRef` |
-| Parsing | `blueprint.rs` | Deserialize TOML into `Blueprint`, convert to `Plan` |
-| Preview | `plan.rs` | Render a human-readable preview of a `Plan` |
-| Approval | `ui.rs` | Print preview and ask `Continue? [y/N]` |
+| Parsing | `core/blueprint.rs` | Deserialize TOML into `Blueprint`, convert to `Plan` |
+| Preview | `core/plan.rs` | Render a human-readable preview of a `Plan` |
+| Approval | `frontend/ui.rs` | Print preview and ask `Continue? [y/N]` |
 | Execution | `executor/` | Run steps in order |
 
 ## Blueprint lookup (`src/source/`)
@@ -23,10 +24,10 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 `retrieve_blueprint` checks sources in order:
 
 1. **In-repo** (`in_repo.rs`) — fetches `better-clone.toml` from the root of the `main` branch (`https://raw.githubusercontent.com/<owner>/<repo>/main/better-clone.toml`); a `404` means not found
-2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table; rows where `trustworthy` is false are treated as not found, falling back to the default blueprint
-3. **Default** (`blueprint_helper.rs`) — generates a minimal `clone`-only blueprint
+2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table, ordered by `trustworthy` descending; if no exact row exists, it falls back to a `trustworthy = true` row with the same `repo-name` from another author to support forks, ordered by `author` ascending. An untrustworthy exact-author row returns `Untrustworthy` unless trust mode is enabled (in which case it is accepted as `Found`)
+3. **Default** (`create_blueprint.rs`) — generates a minimal `clone`-only blueprint; when `infer` mode is enabled it first tries `infer_blueprint.rs` (currently a stub that errors) and falls back to the clone-only blueprint
 
-Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Err(String)`). Sources are checked in order and the first `Found` wins immediately. If no source has a blueprint, errors from any failing sources are reported together; if there are no errors, the CLI warns that no blueprint was found, generates the default blueprint in memory, and passes it through the same parser. Sending generated blueprints back to Supabase is a TODO.
+Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Untrustworthy`, `Err(String)`). Sources are checked in order and the first `Found` wins immediately. Errors from failing sources are reported together and abort the lookup. If there are no errors and no source returns `Found`, the default blueprint is generated in memory and passed through the same parser. If setup completes using the generated blueprint, it is uploaded to Supabase with `trustworthy = false`, unless Supabase already returned an untrustworthy exact-author row for that repository.
 
 ## Data model
 
@@ -35,17 +36,25 @@ Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Err(String)`
 - `Plan` — executable form (`repo`, `commit`, `requirements`, `steps`); created by `Blueprint::into_plan`.
 - `Step` — tagged enum (`clone`, `verify`, `install`, `copy_file`, `docker_build`, `run`). `Blueprint::into_plan` inserts `verify` at the start of the plan when `requirements` is non-empty; blueprints cannot declare `verify` explicitly.
 
-`Blueprint` owns the format; `Plan` is the unit passed to preview and executor.
+`Blueprint` owns the format; `Plan` is the unit passed to preview and executor. Regardless of blueprint source, `Plan::repo` is pinned to the repository link supplied by the user before preview, so a registry blueprint for a fork always clones the requested fork rather than the blueprint author's repository.
 
 ## Execution and safety
 
 Nothing runs before the user approves the preview. Inputs are normalized by `RepoRef` before use, and the executor invokes `git clone` via `Command` arguments rather than a shell.
 
-Today `Step::Clone`, `Step::Verify`, `Step::Install`, and `Step::CopyFile` execute. When `requirements` is non-empty, conversion inserts `Step::Verify` at the start of the plan, so verification happens before `clone` and appears in the preview; requirement tool names are validated as command names to prevent path-based command execution. After `clone`, the executor changes the process working directory into the cloned repository, so `copy_file` paths resolve inside it. `Step::DockerBuild` and `Step::Run` are accepted by the parser and preview but skipped by the executor.
+Today `Step::Clone`, `Step::Verify`, `Step::Install`, and `Step::CopyFile` execute. When `requirements` is non-empty, conversion inserts `Step::Verify` at the start of the plan, so verification happens before `clone` and appears in the preview; requirement tool names are validated as command names to prevent path-based command execution. After `clone`, the executor changes the process working directory into the cloned repository, so `copy_file` paths resolve inside it. `Step::DockerBuild` and `Step::Run` are accepted by the parser and preview but skipped by the executor. After successful setup with a generated default blueprint, the workflow uploads it to Supabase as untrustworthy (unless an untrustworthy exact-author row already exists); upload failures are shown as a warning and do not fail the command.
+
+## Configuration
+
+`app/config.rs` stores user settings in `config.toml` under the platform config directory:
+
+- `platform` — detected on first use and read-only; used by install/verify steps.
+- `trust` — when true, accepts unverified exact-author blueprints from the registry. Cross-author fallback always requires `trustworthy = true`.
+- `infer` — experimental inference switch; inference is not implemented yet.
 
 ## Planned modules
 
-- `detect.rs` — inspect a cloned repo and suggest steps.
+- `source/infer_blueprint.rs` — infer a blueprint (currently a stub returning an error).
 - `trust.rs` — blueprint hash and signature checks.
 - `error.rs` — shared error types (currently errors are `String`).
 

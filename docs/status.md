@@ -9,12 +9,16 @@
 - [x] `verify` plan step inserted from requirements (checks and installs missing or outdated tools)
 - [x] `install` step (installs every tool in `requirements`)
 - [x] `copy_file` step execution
-- [x] Default blueprint generated in memory when none is found
-- [x] Supabase blueprint lookup (falls back to default for untrustworthy blueprints)
+- [x] Default blueprint generated in memory when none is found and uploaded after successful setup (unless an untrustworthy exact-author row exists)
+- [x] Supabase blueprint lookup (exact `author` + `repo-name`, plus `trustworthy = true` cross-author fallback by repo name for forks)
 - [x] In-repo blueprint lookup (`better-clone.toml` on `main`, prioritized over the registry)
+- [x] Configurable trust mode and experimental infer switch (`better-clone config`)
+- [x] Plan repository pinned to the user-supplied link before preview/execution
+- [x] Self-update check on run and `--update` self-update command (`app_config.latest_version`)
 
 **Not built yet**
 
-- [ ] Project type detection to suggest richer blueprints
+- [ ] Project type detection / blueprint inference (`infer` mode currently falls back to the default blueprint)
 - [ ] Running `docker_build` and `run` steps
 - [ ] Blueprint hash and signature checks
+- [ ] Database-level unique constraint / idempotent upload for concurrent duplicate uploads

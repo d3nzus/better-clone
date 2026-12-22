@@ -9,4 +9,6 @@ Repositories that currently have a blueprint stored in the Supabase `blueprints`
 | [vitejs/vite](https://github.com/vitejs/vite) | ViteJS | `pnpm` | No |
 | [expressjs/express](https://github.com/expressjs/express) | ExpressJS | `node` >= 18 | No |
 
-Only blueprints marked **Trustworthy** can be retrieved from the registry. Untrustworthy rows are ignored during lookup, so those repositories fall back to the default blueprint.
+By default, only blueprints marked **Trustworthy** are retrieved from the registry. An untrustworthy exact-author row is rejected unless trust mode is enabled with `better-clone config trust true`, in which case it is accepted. Cross-author fallback lookup by repository name always requires `trustworthy = true`. When no usable row is found, `better-clone` falls back to the default clone-only blueprint.
+
+After a successful setup using the default blueprint, the generated blueprint is uploaded to the registry as untrustworthy unless an untrustworthy exact-author row already exists for that repository. Concurrent first-time clones can still create duplicate rows because the table has no unique constraint yet.

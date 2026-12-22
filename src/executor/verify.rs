@@ -1,7 +1,7 @@
 use std::process::Command;
 
-use super::command::render_command;
-use crate::blueprint::validate_tool_name;
+use crate::core::blueprint::validate_tool_name;
+use crate::executor::command::render_command;
 use crate::source::supabase::version_syntax;
 
 pub fn verify_dependencies(tool: &str, min_version: Option<&str>) -> Result<String, String> {

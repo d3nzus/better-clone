@@ -1,5 +1,5 @@
-use better_clone::blueprint::{Meta, Requirement, Step};
-use better_clone::plan::Plan;
+use better_clone::core::blueprint::{Meta, Requirement, Step};
+use better_clone::core::plan::Plan;
 
 #[test]
 fn generates_preview_matching_sample() {

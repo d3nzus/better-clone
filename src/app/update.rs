@@ -5,6 +5,9 @@ use std::path::Path;
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use crate::frontend::ui;
+use crate::source::supabase;
+
 const REPO: &str = "d3nzus/better-clone";
 
 fn asset_name() -> Option<&'static str> {
@@ -37,7 +40,7 @@ fn is_newer(remote: &str, current: &str) -> bool {
 /// Returns the latest version when the running binary is outdated.
 pub fn check_for_update() -> Option<String> {
     let current = env!("CARGO_PKG_VERSION");
-    let latest = crate::source::supabase::latest_version()?;
+    let latest = supabase::latest_version()?;
     if !is_newer(&latest, current) {
         return None;
     }
@@ -61,15 +64,15 @@ pub fn cleanup_old_binary() {
 
 pub fn run_update() -> ExitCode {
     let current = env!("CARGO_PKG_VERSION");
-    let check_status = crate::ui::start_activity("Checking for updates…");
-    let Some(latest) = crate::source::supabase::latest_version() else {
+    let check_status = ui::start_activity("Checking for updates…");
+    let Some(latest) = supabase::latest_version() else {
         check_status.clear();
         eprintln!("error: could not check the latest version");
         return ExitCode::from(1);
     };
     check_status.finish_with("Checked for updates");
     if !is_newer(&latest, current) {
-        crate::ui::print_status(&format!("Already up to date ({current})"));
+        ui::print_status(&format!("Already up to date ({current})"));
         return ExitCode::SUCCESS;
     }
 
@@ -100,7 +103,7 @@ pub fn run_update() -> ExitCode {
     };
     let url = format!("https://github.com/{REPO}/releases/download/{tag}/{asset}");
     let tmp = dir.join(format!(".download-{asset}"));
-    let download_status = crate::ui::start_activity(&format!("Downloading {latest}…"));
+    let download_status = ui::start_activity(&format!("Downloading {latest}…"));
     let response = match ureq::get(&url).call() {
         Ok(response) => response,
         Err(err) => {
@@ -138,7 +141,7 @@ pub fn run_update() -> ExitCode {
         }
     }
 
-    let verify_status = crate::ui::start_activity("Verifying downloaded binary…");
+    let verify_status = ui::start_activity("Verifying downloaded binary…");
     if let Err(err) = verify_downloaded_version(&tmp, &latest) {
         verify_status.clear();
         let _ = fs::remove_file(&tmp);
@@ -153,7 +156,7 @@ pub fn run_update() -> ExitCode {
         return ExitCode::from(1);
     }
 
-    crate::ui::print_status(&format!("Updated to {latest}"));
+    ui::print_status(&format!("Updated to {latest}"));
     ExitCode::SUCCESS
 }
 

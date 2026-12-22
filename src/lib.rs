@@ -1,9 +1,5 @@
-pub mod blueprint;
-pub mod cli;
-pub mod config;
+pub mod app;
+pub mod core;
 pub mod executor;
-pub mod plan;
-pub mod repo_ref;
+pub mod frontend;
 pub mod source;
-pub mod ui;
-pub mod update;

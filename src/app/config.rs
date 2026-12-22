@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
 
-use crate::ui;
+use crate::frontend::ui;
 
 #[derive(Debug, Default, Deserialize, Serialize)]
 struct Config {
@@ -128,6 +128,16 @@ fn get_value(variable: &str) {
         }
     };
     let config = load();
+    let description = match variable.as_str() {
+        "platform" => {
+            "platform is checked on your first clone and is immutable to the user. It determines the behavior of certain steps."
+        }
+        "trust" => {
+            "trust toggles trust mode. When turned on, better-clone accepts unverified blueprints from registry."
+        }
+        "infer" => "infer toggles inference mode. Inference mode is an experimental feature.",
+        _ => "invalid variable",
+    };
     let value = match variable.as_str() {
         "platform" => config
             .platform
@@ -140,7 +150,8 @@ fn get_value(variable: &str) {
         "infer" => config.infer.to_string(),
         _ => unreachable!(),
     };
-    println!("{value}");
+    println!("{description}");
+    println!("{} = {}", variable, value);
 }
 
 fn set_value(variable: &str, value: &str) {

@@ -1,5 +1,5 @@
 // Blueprint -> Plan + preview text
-use crate::blueprint::{Meta, Requirement, Step};
+use crate::core::blueprint::{Meta, Requirement, Step};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Plan {

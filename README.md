@@ -58,6 +58,8 @@ irm https://d3nzus.github.io/better-clone/install.ps1 | iex
 
 ```bash
 better-clone <github-link>
+better-clone config <variable> [value]
+better-clone --config <variable> [value]
 better-clone --help
 better-clone --version
 better-clone --update
@@ -72,11 +74,23 @@ Accepted link formats:
 | SCP-style SSH | `git@github.com:owner/repo.git` |
 | SSH URL | `ssh://git@github.com/owner/repo.git` |
 
+### Configuration
+
+Config values are stored in `config.toml` under the platform config directory (`~/.config/better-clone/config.toml` on Linux, `~/Library/Application Support/better-clone/config.toml` on macOS, `%APPDATA%\better-clone\config.toml` on Windows).
+
+| Variable | Values | Default | Meaning |
+| --- | --- | --- | --- |
+| `platform` | OS name | detected OS | Read-only. Recorded on first use and used by install/verify steps |
+| `trust` | `true` / `false` | `false` | Accept unverified exact-author blueprints from the registry |
+| `infer` | `true` / `false` | `false` | Experimental inference mode; currently a stub that falls back to the default blueprint |
+
+View a variable with `better-clone config <variable>`. Set a writable boolean with `better-clone config <variable> <true|false>`.
+
 ## Use your repo with better-clone
 
 If you want your repository to be usable by `better-clone`, add a `better-clone.toml` file to the root of your repository's `main` branch.
 
-`better-clone` checks for it automatically before looking in the registry, so an in-repo blueprint always takes priority. If the file exists and parses successfully, `better-clone` loads it directly from your repository instead of using the registry or the default blueprint.
+`better-clone` checks for it automatically before looking in the registry, so an in-repo blueprint always takes priority. If the file exists, `better-clone` loads it directly instead of using the registry or the default blueprint; an invalid in-repo blueprint causes the run to fail with a parse error rather than falling back.
 
 ## Blueprint format
 
@@ -138,7 +152,9 @@ command = "echo hello"
 | `docker_build` | `tag`, optional `optional` | Not yet |
 | `run` | `command`, optional `optional` | Not yet |
 
-When no blueprint is found in the repository or registry, `better-clone` reports that no blueprint was found, falls back to a minimal default blueprint built in memory with a single `clone` step, and passes it through the same parser as any other blueprint.
+When no blueprint is found in the repository or registry, `better-clone` falls back to a minimal default blueprint built in memory with a single `clone` step and passes it through the same parser as any other blueprint. If setup using that generated blueprint completes successfully, the blueprint is uploaded to the Supabase registry with `trustworthy = false`, unless Supabase already returned an untrustworthy row for the requested author (which prevents repeat uploads).
+
+Registry lookup matches the requested `author` and `repo-name` first. If no exact row exists, it falls back to a `trustworthy = true` row with the same `repo-name` from another author to support forks. The plan's `repo` is always pinned to the repository link you passed, so a fork blueprint still clones your fork.
 
 ## How it works
 
@@ -146,30 +162,35 @@ When no blueprint is found in the repository or registry, `better-clone` reports
 link ──► validate ──► find blueprint ──► parse ──► preview ──► approve ──► run
 ```
 
-1. `cli.rs` reads the command-line arguments.
-2. `repo_ref.rs` validates and normalizes the GitHub link.
-3. `source/` looks for a blueprint in the repo, then database, or builds a default one.
-4. `blueprint.rs` parses the TOML into a `Plan`.
-5. `plan.rs` creates the human-readable preview.
-6. `ui.rs` asks for approval.
-7. `executor/` runs the approved steps in order.
+1. `frontend/cli.rs` reads the command-line arguments.
+2. `core/repo_ref.rs` validates and normalizes the GitHub link.
+3. `app/run.rs` checks for updates, then calls `source/` to look for a blueprint in the repo, the registry, or build a default one.
+4. `core/blueprint.rs` parses the TOML into a `Plan`, and the plan's `repo` is pinned to the requested link.
+5. `core/plan.rs` creates the human-readable preview.
+6. `frontend/ui.rs` asks for approval.
+7. `executor/` runs the approved steps in order, then uploads a generated default blueprint after successful setup.
 
 ## Project layout
 
 ```text
 src/
-├── main.rs              # CLI entry point and workflow
+├── main.rs              # CLI entry point and dispatch
 ├── lib.rs
-├── cli.rs               # Argument definitions
-├── repo_ref.rs          # GitHub link parsing and validation
-├── blueprint.rs         # Blueprint and Step types (serde)
+├── frontend/
+│   ├── mod.rs
+│   ├── cli.rs           # Argument definitions
+│   └── ui.rs            # Approval prompt and terminal helpers
+├── core/
+│   ├── mod.rs
+│   ├── repo_ref.rs      # GitHub link parsing and validation
+│   ├── blueprint.rs     # Blueprint and Step types (serde)
+│   └── plan.rs          # Plan and preview text
 ├── source/
 │   ├── mod.rs           # Blueprint lookup flow
-│   ├── blueprint_helper.rs  # Default blueprint generation
+│   ├── create_blueprint.rs   # Default blueprint generation (with inference fallback)
 │   ├── in_repo.rs       # In-repo blueprint lookup
-│   └── supabase.rs      # Database blueprint lookup and syntax tables
-├── plan.rs              # Plan and preview text
-├── ui.rs                # Approval prompt and terminal helpers
+│   ├── infer_blueprint.rs   # Blueprint inference (planned; currently a stub)
+│   └── supabase.rs      # Database blueprint lookup, upload, and syntax tables
 ├── executor/
 │   ├── mod.rs           # Step execution loop
 │   ├── clone.rs         # git clone step
@@ -177,11 +198,13 @@ src/
 │   ├── install.rs       # Dependency installation
 │   ├── verify.rs        # Dependency version checks
 │   └── command.rs       # Command template rendering
-├── config.rs            # Platform detection
-├── update.rs            # Self-update handling
-├── detect.rs            # Planned: suggest steps for repos (stub)
+├── app/
+│   ├── mod.rs
+│   ├── run.rs           # Clone workflow orchestration
+│   ├── config.rs        # Platform detection and config storage
+│   └── update.rs        # Self-update handling
 ├── trust.rs             # Planned: hash and signature checks (stub)
-└── error.rs             # Planned: shared error types (stub)
+└── error.rs             # Planned: shared error types (empty stub)
 tests/
 ```
 
