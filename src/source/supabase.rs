@@ -173,7 +173,7 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
     };
 
     if !row.trustworthy && !crate::app::config::trust() {
-        return RetrieveResult::NotFound;
+        return RetrieveResult::Untrustworthy;
     }
 
     RetrieveResult::Found(row.blueprint_string)

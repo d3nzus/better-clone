@@ -61,7 +61,8 @@ fn run_repo(repo: &RepoRef) -> ExitCode {
         }
     };
 
-    let default_blueprint = (retrieved.origin == BlueprintOrigin::Default)
+    let default_blueprint = (retrieved.origin == BlueprintOrigin::Default
+        && retrieved.should_upload)
         .then_some((repo, retrieved.blueprint.as_str()));
     run_plan(plan, default_blueprint)
 }

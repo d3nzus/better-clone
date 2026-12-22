@@ -9,6 +9,7 @@ pub mod supabase;
 pub enum RetrieveResult {
     Found(String),
     NotFound,
+    Untrustworthy,
     Err(String),
 }
 
@@ -23,6 +24,7 @@ pub enum BlueprintOrigin {
 pub struct RetrievedBlueprint {
     pub blueprint: String,
     pub origin: BlueprintOrigin,
+    pub should_upload: bool,
 }
 
 pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
@@ -34,6 +36,7 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
 
 pub fn retrieve_blueprint_with_origin(repo_ref: &RepoRef) -> Result<RetrievedBlueprint, String> {
     let mut errors = Vec::new();
+    let mut has_untrustworthy_blueprint = false;
 
     for (name, origin, result) in [
         (
@@ -49,9 +52,14 @@ pub fn retrieve_blueprint_with_origin(repo_ref: &RepoRef) -> Result<RetrievedBlu
     ] {
         match result {
             RetrieveResult::Found(blueprint) => {
-                return Ok(RetrievedBlueprint { blueprint, origin });
+                return Ok(RetrievedBlueprint {
+                    blueprint,
+                    origin,
+                    should_upload: false,
+                });
             }
             RetrieveResult::NotFound => {}
+            RetrieveResult::Untrustworthy => has_untrustworthy_blueprint = true,
             RetrieveResult::Err(err) => errors.push(format!("{name} error: {err}")),
         }
     }
@@ -64,6 +72,7 @@ pub fn retrieve_blueprint_with_origin(repo_ref: &RepoRef) -> Result<RetrievedBlu
     Ok(RetrievedBlueprint {
         blueprint,
         origin: BlueprintOrigin::Default,
+        should_upload: !has_untrustworthy_blueprint,
     })
 }
 
