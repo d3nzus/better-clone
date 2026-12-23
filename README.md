@@ -92,83 +92,14 @@ If you want your repository to be usable by `better-clone`, add a `better-clone.
 
 `better-clone` checks for it automatically before looking in the registry, so an in-repo blueprint always takes priority. If the file exists, `better-clone` loads it directly instead of using the registry or the default blueprint; an invalid in-repo blueprint causes the run to fail with a parse error rather than falling back.
 
-## Blueprint format
+See [Blueprint format](docs/blueprints.md) for the full file format and step types.
 
-A blueprint is a TOML file that describes a repository and the steps to set it up. For a full example, see [`tests/sample_blueprint.toml`](tests/sample_blueprint.toml).
+## Documentation
 
-```toml
-schema = 1
-repo = "github.com/example/web-app"
-commit = "a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2"
-
-requirements = [
-    { tool = "node", min_version = "22" },
-]
-
-[meta]
-description = "Sample"
-before_msg = "This will clone the sample web app and prepare local configuration."
-after_msg = "Setup complete. Follow the project README to start developing."
-
-[[steps]]
-type = "clone"
-
-[[steps]]
-type = "install"
-
-[[steps]]
-type = "copy_file"
-from = ".env.example"
-to = ".env"
-
-[[steps]]
-type = "docker_build"
-tag = "web-app:dev"
-optional = true
-
-[[steps]]
-type = "run"
-command = "echo hello"
-```
-
-### Top-level fields:
-
-| Field | Required | Meaning |
-| --- | --- | --- |
-| `schema` | no | Blueprint format version |
-| `repo` | yes | Repository the blueprint is for |
-| `commit` | no | Commit the blueprint is pinned to (not yet checked out by the executor) |
-| `requirements` | no | Tools required by the project (`tool`, optional `min_version`); when non-empty, a `verify` step is added at the start of the plan to verify and install them |
-| `meta` | no | Extra information: optional `description` and `before_msg` shown in the preview, and optional `after_msg` shown after cloning |
-| `steps` | yes | Ordered list of steps |
-
-### Step types
-
-| Type | Fields | Runs today? |
-| --- | --- | --- |
-| `clone` | None; uses the top-level `repo` | Yes |
-| `install` | None; installs every tool in `requirements` | Yes |
-| `copy_file` | `from`, `to` | Yes |
-| `docker_build` | `tag`, optional `optional` | Not yet |
-| `run` | `command`, optional `optional` | Not yet |
-
-When no blueprint is found in the repository or registry, `better-clone` falls back to a minimal default blueprint built in memory with a single `clone` step and passes it through the same parser as any other blueprint. If setup using that generated blueprint completes successfully, the blueprint is uploaded to the Supabase registry with `trustworthy = false`, unless Supabase already returned an untrustworthy row for the requested author (which prevents repeat uploads).
-
-Registry lookup matches the requested `author` and `repo-name` first. If no exact row exists, it falls back to a `trustworthy = true` row with the same `repo-name` from another author to support forks. The plan's `repo` is always pinned to the repository link you passed, so a fork blueprint still clones your fork.
-
-## How it works
-
-```text
-link ──► validate ──► find blueprint ──► parse ──► preview ──► approve ──► run
-```
-
-1. `frontend/cli.rs` reads the command-line arguments.
-2. `core/repo_ref.rs` validates and normalizes the GitHub link.
-3. `app/run.rs` checks for updates, then calls `source/` to look for a blueprint in the repo, the registry, or build a default one.
-4. `core/blueprint.rs` parses the TOML into a `Plan`, and the plan's `repo` is pinned to the requested link.
-5. `core/plan.rs` creates the human-readable preview.
-6. `frontend/ui.rs` asks for approval.
-7. `executor/` runs the approved steps in order, then uploads a generated default blueprint after successful setup.
+- [Blueprint format](docs/blueprints.md)
+- [How it works](docs/architecture.md)
+- [Blueprint registry](docs/registry.md)
+- [Status](docs/status.md)
 
 ## Project layout
 
@@ -219,3 +150,11 @@ cargo test --all-targets --locked
 ```
 
 The workflow in `.github/workflows/ci.yml` runs these on every push and pull request.
+
+## Contributing
+
+Contributions of all kinds are welcome, including bug fixes, new blueprint steps, and documentation improvements. See [CONTRIBUTING.md](CONTRIBUTING.md) for the development workflow, commit conventions, and how to open a pull request.
+
+## Code of Conduct
+
+This project follows the [Code of Conduct](CODE_OF_CONDUCT.md). Please be respectful and constructive, and help keep `better-clone` a welcoming environment for everyone.

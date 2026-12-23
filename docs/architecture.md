@@ -2,11 +2,21 @@
 
 `better-clone` takes a GitHub link, loads a TOML blueprint, shows the steps for approval, then executes them.
 
-## Pipeline
+## How it works
 
 ```text
-link ──► validate ──► find blueprint ──► parse ──► preview ──► approve ──► execute
+link ──► validate ──► find blueprint ──► parse ──► preview ──► approve ──► run
 ```
+
+1. `frontend/cli.rs` reads the command-line arguments.
+2. `core/repo_ref.rs` validates and normalizes the GitHub link.
+3. `app/run.rs` checks for updates, then calls `source/` to look for a blueprint in the repo, the registry, or build a default one.
+4. `core/blueprint.rs` parses the TOML into a `Plan`, and the plan's `repo` is pinned to the requested link.
+5. `core/plan.rs` creates the human-readable preview.
+6. `frontend/ui.rs` asks for approval.
+7. `executor/` runs the approved steps in order, then uploads a generated default blueprint after successful setup.
+
+## Pipeline
 
 | Stage | Module | Responsibility |
 | --- | --- | --- |

@@ -74,4 +74,4 @@ Tests live in `tests/blueprint.rs`; the canonical sample is `tests/sample_bluepr
 1. Add a variant to `Step` with its fields and serde defaults.
 2. Handle it in `Plan::describe_step` (`src/core/plan.rs`) for the preview.
 3. Handle it in `executor/mod.rs` (and a new submodule if needed), or leave it as a no-op until implemented.
-4. Update tests, `tests/sample_blueprint.toml`, README, and this doc.
+4. Update tests, `tests/sample_blueprint.toml`, [`docs/blueprints.md`](../blueprints.md), and this doc.

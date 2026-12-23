@@ -49,7 +49,7 @@ You can run the tool locally with:
 cargo run -- https://github.com/owner/repo
 ```
 
-If you add or change a blueprint step type, update the parser, tests, README, and `tests/sample_blueprint.toml` as needed.
+If you add or change a blueprint step type, update the parser, tests, [`docs/blueprints.md`](docs/blueprints.md), and `tests/sample_blueprint.toml` as needed.
 
 ### 4. Commit Your Changes
 
@@ -96,6 +96,6 @@ When reporting a bug, include:
 
 ## Code of Conduct
 
-Please be respectful and constructive when contributing. `better-clone` is an open-source project, and everyone should be able to participate in a welcoming environment.
+Please be respectful and constructive when contributing. `better-clone` is an open-source project, and everyone should be able to participate in a welcoming environment. See [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) for the full expectations and enforcement process.
 
 Thank you for helping make **better-clone** better!
