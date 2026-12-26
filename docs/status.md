@@ -15,6 +15,8 @@
 - [x] Configurable trust mode and experimental infer switch (`better-clone config`)
 - [x] Plan repository pinned to the user-supplied link before preview/execution
 - [x] Self-update check on run and `--update` self-update command (`app_config.latest_version`)
+- [x] `github_token` config for private GitHub blueprint lookups, inference API requests, and HTTPS clones
+- [x] SSH clone links preserved as SSH instead of normalized to HTTPS
 
 **Not built yet**
 

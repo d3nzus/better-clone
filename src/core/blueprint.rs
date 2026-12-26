@@ -82,8 +82,14 @@ impl Blueprint {
         if !self.requirements.is_empty() {
             steps.insert(0, Step::Verify);
         }
+        let clone_url = if self.repo.starts_with("github.com/") {
+            format!("https://{}", self.repo)
+        } else {
+            self.repo.clone()
+        };
         Plan {
             repo: self.repo,
+            clone_url,
             commit: self.commit,
             meta: self.meta,
             requirements: self.requirements,

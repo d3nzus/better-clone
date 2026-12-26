@@ -4,6 +4,7 @@ use crate::core::blueprint::{Meta, Requirement, Step};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Plan {
     pub repo: String,
+    pub clone_url: String,
     pub commit: Option<String>,
     pub meta: Meta,
     pub requirements: Vec<Requirement>,

@@ -14,6 +14,18 @@ struct Config {
     trust: bool,
     #[serde(default)]
     infer: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    github_token: Option<String>,
+}
+
+impl Config {
+    fn github_token(&self) -> Option<String> {
+        self.github_token
+            .as_deref()
+            .map(str::trim)
+            .filter(|token| !token.is_empty())
+            .map(str::to_string)
+    }
 }
 
 fn config_path() -> Option<PathBuf> {
@@ -71,7 +83,26 @@ fn save(config: &Config) {
     let Ok(contents) = toml::to_string(config) else {
         return;
     };
-    let _ = fs::write(path, contents);
+    #[cfg(unix)]
+    {
+        use std::io::Write;
+        use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        let Ok(mut file) = fs::OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(true)
+            .mode(0o600)
+            .open(&path)
+        else {
+            return;
+        };
+        let _ = file.write_all(contents.as_bytes());
+        let _ = fs::set_permissions(&path, fs::Permissions::from_mode(0o600));
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = fs::write(path, contents);
+    }
 }
 
 pub fn platform() -> String {
@@ -99,14 +130,34 @@ pub fn infer() -> bool {
     load().infer
 }
 
+pub fn github_token() -> Option<String> {
+    load().github_token()
+}
+
 fn normalize_variable(variable: &str) -> Result<String, String> {
     let variable = variable.trim().to_ascii_lowercase();
     match variable.as_str() {
-        "platform" | "trust" | "infer" => Ok(variable),
+        "platform" | "trust" | "infer" | "github_token" => Ok(variable),
         _ => Err(format!(
-            "unknown config variable: {variable} (expected one of: platform, trust, infer)"
+            "unknown config variable: {variable} (expected one of: platform, trust, infer, github_token)"
         )),
     }
+}
+
+fn parse_token(value: &str) -> Result<Option<String>, String> {
+    let token = value.trim();
+    if matches!(token.to_ascii_lowercase().as_str(), "clear" | "unset") {
+        return Ok(None);
+    }
+    if token.is_empty() {
+        return Err("invalid value for github_token: token cannot be empty".to_string());
+    }
+    if token.chars().any(char::is_whitespace) {
+        return Err(
+            "invalid value for github_token: token must not contain whitespace".to_string(),
+        );
+    }
+    Ok(Some(token.to_string()))
 }
 
 fn parse_bool(variable: &str, value: &str) -> Result<bool, String> {
@@ -136,6 +187,9 @@ fn get_value(variable: &str) {
             "trust toggles trust mode. When turned on, better-clone accepts unverified blueprints from registry."
         }
         "infer" => "infer toggles inference mode. Inference mode is an experimental feature.",
+        "github_token" => {
+            "github_token is a personal access token used for private GitHub lookups and HTTPS clones. Set it with `better-clone config github_token <token>` and clear it with `better-clone config github_token clear`."
+        }
         _ => "invalid variable",
     };
     let value = match variable.as_str() {
@@ -148,6 +202,10 @@ fn get_value(variable: &str) {
             .unwrap_or_else(|| env::consts::OS.to_string()),
         "trust" => config.trust.to_string(),
         "infer" => config.infer.to_string(),
+        "github_token" => match config.github_token() {
+            Some(_) => "configured".to_string(),
+            None => "not set".to_string(),
+        },
         _ => unreachable!(),
     };
     println!("{description}");
@@ -194,6 +252,22 @@ fn set_value(variable: &str, value: &str) {
                 return;
             }
         },
+        "github_token" => match parse_token(value) {
+            Ok(token) => {
+                let stored = if token.is_some() {
+                    "configured".to_string()
+                } else {
+                    "not set".to_string()
+                };
+                config.github_token = token;
+                stored
+            }
+            Err(err) => {
+                status.clear();
+                eprintln!("error: {err}");
+                return;
+            }
+        },
         _ => unreachable!(),
     };
     save(&config);
@@ -205,5 +279,48 @@ pub fn run(variable: &str, value: Option<&str>) {
     match value.map(str::trim).filter(|value| !value.is_empty()) {
         Some(value) => set_value(variable, value),
         None => get_value(variable),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn normalizes_github_token_variable() {
+        assert_eq!(
+            normalize_variable(" GitHub_Token ").unwrap(),
+            "github_token"
+        );
+        assert!(normalize_variable("unknown").is_err());
+    }
+
+    #[test]
+    fn parses_and_validates_tokens() {
+        assert_eq!(
+            parse_token("  ghp_example  ").unwrap(),
+            Some("ghp_example".to_string())
+        );
+        assert_eq!(parse_token("clear").unwrap(), None);
+        assert_eq!(parse_token("UNSET").unwrap(), None);
+        assert!(parse_token("token with spaces").is_err());
+        assert!(parse_token("token\nwith\nnewline").is_err());
+    }
+
+    #[test]
+    fn masks_configured_token() {
+        let config = Config {
+            github_token: Some("secret-token".to_string()),
+            ..Config::default()
+        };
+        assert_eq!(config.github_token(), Some("secret-token".to_string()));
+        assert_eq!(
+            Config {
+                github_token: Some("  ".to_string()),
+                ..Config::default()
+            }
+            .github_token(),
+            None
+        );
     }
 }

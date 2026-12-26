@@ -1,3 +1,4 @@
+use crate::app::github;
 use crate::core::repo_ref::RepoRef;
 use crate::source::RetrieveResult;
 
@@ -12,7 +13,7 @@ pub fn blueprint_url(repo_ref: &RepoRef) -> String {
 
 pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
     let url = blueprint_url(repo_ref);
-    let response = ureq::get(&url).call();
+    let response = github::with_auth(ureq::get(&url)).call();
 
     match response {
         Ok(response) => match response.into_string() {
@@ -22,6 +23,14 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
             }
         },
         Err(ureq::Error::Status(404, _)) => RetrieveResult::NotFound,
+        Err(ureq::Error::Status(code, response)) if code == 401 || code == 403 => {
+            let _ = response.into_string();
+            RetrieveResult::Err(format!(
+                "GitHub authentication failed for github.com/{} (status {code}). {}",
+                repo_ref.slug(),
+                github::TOKEN_HINT
+            ))
+        }
         Err(ureq::Error::Status(code, response)) => {
             let body = response.into_string().unwrap_or_default();
             RetrieveResult::Err(format!("in-repo request failed with status {code}: {body}"))
