@@ -58,7 +58,7 @@ pub fn parse_from(mut args: Arguments) -> Result<Command, String> {
         Err(err) => return Err(format!("invalid argument: {err}")),
     };
 
-    if first == "config" {
+    if first == "--config" {
         return parse_config(args);
     }
 
