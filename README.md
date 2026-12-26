@@ -83,8 +83,21 @@ Config values are stored in `config.toml` under the platform config directory (`
 | `platform` | OS name | detected OS | Read-only. Recorded on first use and used by install/verify steps |
 | `trust` | `true` / `false` | `false` | Accept unverified exact-author blueprints from the registry |
 | `infer` | `true` / `false` | `false` | Experimental inference mode; currently a stub that falls back to the default blueprint |
+| `github_token` | GitHub PAT | not set | Token for private in-repo blueprint lookups, inference, and HTTPS clones |
 
 View a variable with `better-clone config <variable>`. Set a writable boolean with `better-clone config <variable> <true|false>`.
+
+### Private repositories
+
+HTTPS clones and private blueprint lookups use `github_token`. Set one with:
+
+```bash
+better-clone config github_token <token>
+```
+
+Use a fine-grained PAT with access to the repository and `Contents: Read` permission, or a classic PAT with the `repo` scope. `better-clone config github_token` shows whether a token is configured without printing it, and `better-clone config github_token clear` removes it. On Unix, `config.toml` is written with `0600` permissions.
+
+SSH links are cloned over SSH using your existing SSH agent/key setup; the token is not sent to git for SSH clones. Note that the in-repo blueprint is fetched over HTTPS, so reading `better-clone.toml` from a private repository still requires `github_token` even when cloning with SSH.
 
 ## Use your repo with better-clone
 
@@ -133,6 +146,7 @@ src/
 │   ├── mod.rs
 │   ├── run.rs           # Clone workflow orchestration
 │   ├── config.rs        # Platform detection and config storage
+│   ├── github.rs        # GitHub token request/git auth helpers
 │   └── update.rs        # Self-update handling
 ├── trust.rs             # Planned: hash and signature checks (stub)
 └── error.rs             # Planned: shared error types (empty stub)

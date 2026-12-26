@@ -70,6 +70,7 @@ fn run_repo(repo: &RepoRef) -> ExitCode {
 
 fn pin_plan_repo(plan: &mut Plan, repo: &RepoRef) {
     plan.repo = format!("github.com/{}", repo.slug());
+    plan.clone_url = repo.clone_url();
 }
 
 fn run_plan(plan: Plan, default_blueprint: Option<(&RepoRef, &str)>) -> ExitCode {
@@ -127,5 +128,26 @@ type = \"clone\"
         pin_plan_repo(&mut plan, &repo);
 
         assert_eq!(plan.repo, "github.com/fork/web-app");
+        assert_eq!(plan.clone_url, "https://github.com/fork/web-app.git");
+    }
+
+    #[test]
+    fn pins_ssh_clone_url_without_normalizing_to_https() {
+        let repo = RepoRef::parse("git@github.com:fork/web-app").unwrap();
+        let mut plan = blueprint::parse(
+            "\
+schema = 1
+repo = \"github.com/upstream/web-app\"
+
+[[steps]]
+type = \"clone\"
+",
+        )
+        .unwrap();
+
+        pin_plan_repo(&mut plan, &repo);
+
+        assert_eq!(plan.repo, "github.com/fork/web-app");
+        assert_eq!(plan.clone_url, "git@github.com:fork/web-app.git");
     }
 }

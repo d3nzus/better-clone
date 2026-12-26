@@ -5,18 +5,27 @@ const GITHUB: &str = "github.com";
 const MAX_OWNER_LEN: usize = 39; // from github's name limits
 const MAX_REPO_LEN: usize = 100; // from github's repo name limits
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CloneProtocol {
+    Https,
+    SshScp,
+    SshUrl,
+    Git,
+}
+
 // we split the owner and name and combine them again later for security purposes. we dont wanna run raw inputs into
 // the user's bash.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RepoRef {
     pub owner: String,
     pub name: String,
+    pub protocol: CloneProtocol,
 }
 
 impl RepoRef {
     pub fn parse(input: &str) -> Result<Self, String> {
         let input = input.trim();
-        let path = strip_github_prefix(input).ok_or_else(|| {
+        let (path, protocol) = strip_github_prefix(input).ok_or_else(|| {
             "expected a GitHub link like https://github.com/<owner>/<repo> or \
              git@github.com:<owner>/<repo>.git"
                 .to_string()
@@ -43,6 +52,7 @@ impl RepoRef {
         Ok(Self {
             owner: owner.to_string(),
             name: name.to_string(),
+            protocol,
         })
     }
 
@@ -55,7 +65,12 @@ impl RepoRef {
     }
 
     pub fn clone_url(&self) -> String {
-        format!("{}.git", self.web_url())
+        match self.protocol {
+            CloneProtocol::Https => format!("https://{GITHUB}/{}.git", self.slug()),
+            CloneProtocol::SshScp => format!("git@{GITHUB}:{}.git", self.slug()),
+            CloneProtocol::SshUrl => format!("ssh://git@{GITHUB}/{}.git", self.slug()),
+            CloneProtocol::Git => format!("git://{GITHUB}/{}.git", self.slug()),
+        }
     }
 }
 
@@ -65,16 +80,16 @@ impl fmt::Display for RepoRef {
     }
 }
 
-fn strip_github_prefix(input: &str) -> Option<&str> {
-    for prefix in [
-        "https://github.com/",
-        "http://github.com/",
-        "git@github.com:",
-        "ssh://git@github.com/",
-        "git://github.com/",
+fn strip_github_prefix(input: &str) -> Option<(&str, CloneProtocol)> {
+    for (prefix, protocol) in [
+        ("https://github.com/", CloneProtocol::Https),
+        ("http://github.com/", CloneProtocol::Https),
+        ("git@github.com:", CloneProtocol::SshScp),
+        ("ssh://git@github.com/", CloneProtocol::SshUrl),
+        ("git://github.com/", CloneProtocol::Git),
     ] {
         if let Some(path) = input.strip_prefix(prefix) {
-            return Some(path);
+            return Some((path, protocol));
         }
     }
     None

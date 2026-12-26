@@ -8,7 +8,7 @@ mod verify;
 use crate::core::blueprint::{Requirement, Step};
 use crate::core::plan::Plan;
 use crate::frontend::ui;
-use clone::{clone_repo, clone_url};
+use clone::clone_repo;
 use copy_file::copy_file;
 pub use install::install_dependency;
 pub use verify::verify_dependencies;
@@ -17,7 +17,7 @@ pub fn execute(plan: Plan) -> Result<(), String> {
     for step in &plan.steps {
         match step {
             Step::Clone => {
-                let dir = clone_repo(&clone_url(&plan.repo))?;
+                let dir = clone_repo(&plan.clone_url)?;
                 std::env::set_current_dir(&dir)
                     .map_err(|err| format!("failed to enter cloned repository {dir}: {err}"))?;
             }

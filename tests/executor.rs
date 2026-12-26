@@ -32,6 +32,7 @@ fn executes_clone_step() {
 
     let plan = Plan {
         repo: source.to_string_lossy().into_owned(),
+        clone_url: source.to_string_lossy().into_owned(),
         commit: None,
         meta: Meta::default(),
         requirements: vec![],
