@@ -34,7 +34,9 @@ pub fn list_repo_files(repo_ref: &RepoRef) -> Result<Vec<String>, String> {
         Ok(response) => response,
         Err(ureq::Error::Status(code, response)) => {
             let body = response.into_string().unwrap_or_default();
-            return Err(format!("GitHub tree request failed with status {code}: {body}"));
+            return Err(format!(
+                "GitHub tree request failed with status {code}: {body}"
+            ));
         }
         Err(err) => return Err(format!("GitHub tree request failed: {err}")),
     };
