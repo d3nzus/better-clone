@@ -10,6 +10,16 @@ use crate::frontend::ui;
 use crate::source::{self, BlueprintOrigin};
 
 pub fn run(cli: Cli) -> ExitCode {
+    match RepoRef::parse(&cli.link) {
+        Ok(repo) => run_repo(&repo),
+        Err(err) => {
+            eprintln!("error: {err}");
+            ExitCode::from(2)
+        }
+    }
+}
+
+fn run_repo(repo: &RepoRef) -> ExitCode {
     let update_status = ui::start_activity("Checking for updates…");
     let pending_update = update::check_for_update();
     update_status.finish_with("Checking complete.");
@@ -22,16 +32,6 @@ pub fn run(cli: Cli) -> ExitCode {
         return ExitCode::from(1);
     }
 
-    match RepoRef::parse(&cli.link) {
-        Ok(repo) => run_repo(&repo),
-        Err(err) => {
-            eprintln!("error: {err}");
-            ExitCode::from(2)
-        }
-    }
-}
-
-fn run_repo(repo: &RepoRef) -> ExitCode {
     let search_status = ui::start_status("Searching for blueprint…");
     let retrieved = source::retrieve_blueprint_with_origin(repo);
     search_status.finish_with("Blueprint search completed.");
