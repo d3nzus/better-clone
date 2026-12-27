@@ -3,8 +3,10 @@ use std::process::ExitCode;
 
 use better_clone::app::{config, run, update};
 use better_clone::frontend::cli::{self, Command};
+use better_clone::source::supabase;
 
 fn main() -> ExitCode {
+    supabase::init();
     update::cleanup_old_binary();
     match cli::parse() {
         Ok(Command::Help) => {
