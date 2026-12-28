@@ -58,7 +58,6 @@ irm https://d3nzus.github.io/better-clone/install.ps1 | iex
 
 ```bash
 better-clone <github-link>
-better-clone config <variable> [value]
 better-clone --config <variable> [value]
 better-clone --help
 better-clone --version
@@ -84,7 +83,7 @@ Config values are stored in `config.toml` under the platform config directory (`
 | `trust` | `true` / `false` | `false` | Accept unverified exact-author blueprints from the registry |
 | `infer` | `true` / `false` | `false` | Experimental inference mode; currently a stub that falls back to the default blueprint |
 
-View a variable with `better-clone config <variable>`. Set a writable boolean with `better-clone config <variable> <true|false>`.
+View a variable with `better-clone --config <variable>`. Set a writable boolean with `better-clone --config <variable> <true|false>`.
 
 ## Use your repo with better-clone
 

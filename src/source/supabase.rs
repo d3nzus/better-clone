@@ -1,3 +1,5 @@
+use std::sync::OnceLock;
+
 use serde::Deserialize;
 
 use crate::app::config;
@@ -16,7 +18,9 @@ struct ConfigRow {
     value: String,
 }
 
-fn public_key() -> Option<String> {
+static PUBLIC_KEY: OnceLock<Option<String>> = OnceLock::new();
+
+fn load_public_key() -> Option<String> {
     dotenvy::dotenv().ok();
     std::env::var("SUPABASE_PUBLIC_KEY")
         .ok()
@@ -24,6 +28,16 @@ fn public_key() -> Option<String> {
         .or_else(|| Some(DEFAULT_PUBLIC_KEY.to_string()))
         .map(|key| key.trim().to_string())
         .filter(|key| !key.is_empty())
+}
+
+fn public_key() -> Option<String> {
+    PUBLIC_KEY.get_or_init(load_public_key).clone()
+}
+
+/// Resolve the Supabase key from the startup working directory before any step
+/// can change the current directory into a cloned repository.
+pub fn init() {
+    let _ = public_key();
 }
 
 pub fn latest_version() -> Option<String> {
