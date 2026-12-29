@@ -84,7 +84,12 @@ pub fn crosscheck_file(
     file: &str,
     tool_files: &HashMap<String, String>,
 ) -> Result<Option<String>, String> {
-    Ok(tool_files.get(file).cloned())
+    if let Some(tool) = tool_files.get(file) {
+        return Ok(Some(tool.clone()));
+    }
+
+    let basename = file.rsplit(['/', '\\']).next().unwrap_or(file);
+    Ok(tool_files.get(basename).cloned())
 }
 
 fn render_blueprint(repo_ref: &RepoRef, inferred_requirements: &[String]) -> String {
@@ -151,6 +156,10 @@ mod tests {
             crosscheck_file("Cargo.toml", &tool_files),
             Ok(Some("Rust".to_string()))
         );
+        assert_eq!(
+            crosscheck_file("frontend/package.json", &tool_files),
+            Ok(Some("node".to_string()))
+        );
         assert_eq!(crosscheck_file("README.md", &tool_files), Ok(None));
     }
 
@@ -164,7 +173,7 @@ mod tests {
         let repo_files = vec![
             "README.md".to_string(),
             "Cargo.toml".to_string(),
-            "package.json".to_string(),
+            "web/package.json".to_string(),
             "Cargo.toml".to_string(),
         ];
 
