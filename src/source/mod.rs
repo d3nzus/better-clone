@@ -40,30 +40,36 @@ pub fn retrieve_blueprint_with_origin(repo_ref: &RepoRef) -> Result<RetrievedBlu
     let mut errors = Vec::new();
     let mut has_untrustworthy_blueprint = false;
 
-    for (name, origin, result) in [
-        (
-            "in_repo",
-            BlueprintOrigin::InRepo,
-            in_repo::retrieve_blueprint(repo_ref),
-        ),
-        (
-            "supabase",
-            BlueprintOrigin::Supabase,
-            supabase::retrieve_blueprint(repo_ref),
-        ),
-    ] {
-        match result {
-            RetrieveResult::Found(blueprint) => {
-                return Ok(RetrievedBlueprint {
-                    blueprint,
-                    origin,
-                    should_upload: false,
-                });
-            }
-            RetrieveResult::NotFound => {}
-            RetrieveResult::Untrustworthy => has_untrustworthy_blueprint = true,
-            RetrieveResult::Err(err) => errors.push(format!("{name} error: {err}")),
+    let mut handle = |name: &str, origin: BlueprintOrigin, result: RetrieveResult| match result {
+        RetrieveResult::Found(blueprint) => Some(RetrievedBlueprint {
+            blueprint,
+            origin,
+            should_upload: false,
+        }),
+        RetrieveResult::NotFound => None,
+        RetrieveResult::Untrustworthy => {
+            has_untrustworthy_blueprint = true;
+            None
         }
+        RetrieveResult::Err(err) => {
+            errors.push(format!("{name} error: {err}"));
+            None
+        }
+    };
+
+    if let Some(found) = handle(
+        "in_repo",
+        BlueprintOrigin::InRepo,
+        in_repo::retrieve_blueprint(repo_ref),
+    ) {
+        return Ok(found);
+    }
+    if let Some(found) = handle(
+        "supabase",
+        BlueprintOrigin::Supabase,
+        supabase::retrieve_blueprint(repo_ref),
+    ) {
+        return Ok(found);
     }
 
     if !errors.is_empty() {

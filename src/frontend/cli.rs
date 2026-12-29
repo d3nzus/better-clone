@@ -3,12 +3,11 @@ use pico_args::Arguments;
 
 pub const HELP: &str = "
 Usage:
-  better-clone <Repository Link>    Clone repository
-  better-clone config <variable> [value]
-                                    View or set a config variable
-  better-clone -u, --update         Update to the latest version
-  better-clone -h, --help           View help
-  better-clone -v, -V, --version    View version
+  better-clone <Repository Link>            Clone repository
+  better-clone --config <variable> [value]  View or set a config variable
+  better-clone -u, --update                 Update to the latest version
+  better-clone -h, --help                   View help
+  better-clone -v, -V, --version            View version
 ";
 
 #[derive(Debug, PartialEq, Eq)]
@@ -57,10 +56,6 @@ pub fn parse_from(mut args: Arguments) -> Result<Command, String> {
         Ok(None) => return Err("missing required argument: <link>".to_string()),
         Err(err) => return Err(format!("invalid argument: {err}")),
     };
-
-    if first == "config" {
-        return parse_config(args);
-    }
 
     if let Some(leftover) = args.finish().first() {
         return Err(format!(

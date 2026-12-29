@@ -70,39 +70,41 @@ fn load() -> Config {
     toml::from_str(&contents).unwrap_or_default()
 }
 
-fn save(config: &Config) {
-    let Some(path) = config_path() else {
-        return;
-    };
-    let Some(parent) = path.parent() else {
-        return;
-    };
-    if fs::create_dir_all(parent).is_err() {
-        return;
-    }
-    let Ok(contents) = toml::to_string(config) else {
-        return;
-    };
+fn save(config: &Config) -> Result<(), String> {
+    let path = config_path().ok_or_else(|| "could not determine config directory".to_string())?;
+    let parent = path
+        .parent()
+        .ok_or_else(|| format!("invalid config path: {}", path.display()))?;
+    fs::create_dir_all(parent).map_err(|err| {
+        format!(
+            "failed to create config directory {}: {err}",
+            parent.display()
+        )
+    })?;
+    let contents =
+        toml::to_string(config).map_err(|err| format!("failed to serialize config: {err}"))?;
     #[cfg(unix)]
     {
         use std::io::Write;
         use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
-        let Ok(mut file) = fs::OpenOptions::new()
+        let mut file = fs::OpenOptions::new()
             .write(true)
             .create(true)
             .truncate(true)
             .mode(0o600)
             .open(&path)
-        else {
-            return;
-        };
-        let _ = file.write_all(contents.as_bytes());
-        let _ = fs::set_permissions(&path, fs::Permissions::from_mode(0o600));
+            .map_err(|err| format!("failed to write {}: {err}", path.display()))?;
+        file.write_all(contents.as_bytes())
+            .map_err(|err| format!("failed to write {}: {err}", path.display()))?;
+        fs::set_permissions(&path, fs::Permissions::from_mode(0o600))
+            .map_err(|err| format!("failed to set permissions on {}: {err}", path.display()))?;
     }
     #[cfg(not(unix))]
     {
-        let _ = fs::write(path, contents);
+        fs::write(&path, contents)
+            .map_err(|err| format!("failed to write {}: {err}", path.display()))?;
     }
+    Ok(())
 }
 
 pub fn platform() -> String {
@@ -118,7 +120,7 @@ pub fn platform() -> String {
 
     let detected = env::consts::OS.to_string();
     config.platform = Some(detected.clone());
-    save(&config);
+    let _ = save(&config);
     detected
 }
 
@@ -170,14 +172,8 @@ fn parse_bool(variable: &str, value: &str) -> Result<bool, String> {
     }
 }
 
-fn get_value(variable: &str) {
-    let variable = match normalize_variable(variable) {
-        Ok(variable) => variable,
-        Err(err) => {
-            eprintln!("error: {err}");
-            return;
-        }
-    };
+fn get_value(variable: &str) -> Result<(), String> {
+    let variable = normalize_variable(variable)?;
     let config = load();
     let description = match variable.as_str() {
         "platform" => {
@@ -210,25 +206,24 @@ fn get_value(variable: &str) {
     };
     println!("{description}");
     println!("{} = {}", variable, value);
+    Ok(())
 }
 
-fn set_value(variable: &str, value: &str) {
+fn set_value(variable: &str, value: &str) -> Result<(), String> {
     let msg = format!("Setting config variable: {variable}");
     let status = ui::start_activity(&msg);
     let variable = match normalize_variable(variable) {
         Ok(variable) => variable,
         Err(err) => {
             status.clear();
-            eprintln!("error: {err}");
-            return;
+            return Err(err);
         }
     };
     let mut config = load();
     let stored = match variable.as_str() {
         "platform" => {
             status.clear();
-            eprintln!("error: config variable is read-only: platform");
-            return;
+            return Err("config variable is read-only: platform".to_string());
         }
         "trust" => match parse_bool(&variable, value) {
             Ok(value) => {
@@ -237,8 +232,7 @@ fn set_value(variable: &str, value: &str) {
             }
             Err(err) => {
                 status.clear();
-                eprintln!("error: {err}");
-                return;
+                return Err(err);
             }
         },
         "infer" => match parse_bool(&variable, value) {
@@ -248,8 +242,7 @@ fn set_value(variable: &str, value: &str) {
             }
             Err(err) => {
                 status.clear();
-                eprintln!("error: {err}");
-                return;
+                return Err(err);
             }
         },
         "github_token" => match parse_token(value) {
@@ -264,18 +257,21 @@ fn set_value(variable: &str, value: &str) {
             }
             Err(err) => {
                 status.clear();
-                eprintln!("error: {err}");
-                return;
+                return Err(err);
             }
         },
         _ => unreachable!(),
     };
-    save(&config);
+    if let Err(err) = save(&config) {
+        status.clear();
+        return Err(err);
+    }
     status.finish_with(&format!("Config variable updated: {variable} = {stored}"));
+    Ok(())
 }
 
 /// Display a config variable when `value` is empty, otherwise update it.
-pub fn run(variable: &str, value: Option<&str>) {
+pub fn run(variable: &str, value: Option<&str>) -> Result<(), String> {
     match value.map(str::trim).filter(|value| !value.is_empty()) {
         Some(value) => set_value(variable, value),
         None => get_value(variable),
