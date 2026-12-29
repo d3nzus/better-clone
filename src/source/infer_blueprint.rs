@@ -94,9 +94,6 @@ pub fn crosscheck_file(
 
 fn render_blueprint(repo_ref: &RepoRef, inferred_requirements: &[String]) -> String {
     let mut blueprint = format!("schema = 1\nrepo = \"github.com/{}\"\n", repo_ref.slug());
-    blueprint.push_str(
-        "\n[meta]\ndescription = \"Inferred blueprint\"\nbefore_msg = \"This blueprint was inferred from project files and may not be accurate. Review the plan before continuing.\"\n",
-    );
     if !inferred_requirements.is_empty() {
         blueprint.push_str("\nrequirements = [\n");
         for tool in inferred_requirements {
@@ -105,6 +102,9 @@ fn render_blueprint(repo_ref: &RepoRef, inferred_requirements: &[String]) -> Str
         }
         blueprint.push_str("]\n");
     }
+    blueprint.push_str(
+        "\n[meta]\ndescription = \"Inferred blueprint\"\nbefore_msg = \"This blueprint was inferred from project files and may not be accurate. Review the plan before continuing.\"\n",
+    );
     blueprint.push_str("\n[[steps]]\ntype = \"clone\"\n");
     blueprint
 }
@@ -180,8 +180,16 @@ mod tests {
         let blueprint = infer_blueprint_from(&repo, &repo_files, &tool_files).unwrap();
         assert_eq!(
             blueprint,
-            "schema = 1\nrepo = \"github.com/example/web-app\"\n\n[meta]\ndescription = \"Inferred blueprint\"\nbefore_msg = \"This blueprint was inferred from project files and may not be accurate. Review the plan before continuing.\"\n\nrequirements = [\n    { tool = \"Rust\" },\n    { tool = \"node\" },\n]\n\n[[steps]]\ntype = \"clone\"\n"
+            "schema = 1\nrepo = \"github.com/example/web-app\"\n\nrequirements = [\n    { tool = \"Rust\" },\n    { tool = \"node\" },\n]\n\n[meta]\ndescription = \"Inferred blueprint\"\nbefore_msg = \"This blueprint was inferred from project files and may not be accurate. Review the plan before continuing.\"\n\n[[steps]]\ntype = \"clone\"\n"
         );
+
+        let parsed = crate::core::blueprint::Blueprint::parse(&blueprint).unwrap();
+        let tools: Vec<_> = parsed
+            .requirements
+            .iter()
+            .map(|requirement| requirement.tool.as_str())
+            .collect();
+        assert_eq!(tools, vec!["Rust", "node"]);
     }
 
     #[test]
