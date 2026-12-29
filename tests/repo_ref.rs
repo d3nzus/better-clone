@@ -25,15 +25,38 @@ fn parses_ssh_git_and_http_links() {
     for input in [
         "git@github.com:rust-lang/rust.git",
         "git@github.com:rust-lang/rust",
+    ] {
+        let repo = parsed(input);
+        assert_eq!(repo.slug(), "rust-lang/rust");
+        assert_eq!(repo.web_url(), "https://github.com/rust-lang/rust");
+        assert_eq!(repo.clone_url(), "git@github.com:rust-lang/rust.git");
+    }
+
+    for input in [
         "ssh://git@github.com/rust-lang/rust.git",
         "ssh://git@github.com/rust-lang/rust",
+    ] {
+        let repo = parsed(input);
+        assert_eq!(repo.slug(), "rust-lang/rust");
+        assert_eq!(repo.web_url(), "https://github.com/rust-lang/rust");
+        assert_eq!(repo.clone_url(), "ssh://git@github.com/rust-lang/rust.git");
+    }
+
+    for input in [
         "git://github.com/rust-lang/rust.git",
         "http://github.com/rust-lang/rust",
     ] {
         let repo = parsed(input);
         assert_eq!(repo.slug(), "rust-lang/rust");
         assert_eq!(repo.web_url(), "https://github.com/rust-lang/rust");
-        assert_eq!(repo.clone_url(), "https://github.com/rust-lang/rust.git");
+        assert_eq!(
+            repo.clone_url(),
+            if input.starts_with("git://") {
+                "git://github.com/rust-lang/rust.git"
+            } else {
+                "https://github.com/rust-lang/rust.git"
+            }
+        );
     }
 }
 

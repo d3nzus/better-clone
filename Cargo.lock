@@ -70,6 +70,7 @@ version = "0.1.7"
 dependencies = [
  "anstream",
  "anstyle",
+ "base64",
  "dotenvy",
  "indicatif",
  "pico-args",

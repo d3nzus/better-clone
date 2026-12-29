@@ -33,7 +33,7 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 `retrieve_blueprint` checks sources in order:
 
-1. **In-repo** (`in_repo.rs`) — fetches `better-clone.toml` from the root of the `main` branch (`https://raw.githubusercontent.com/<owner>/<repo>/main/better-clone.toml`); a `404` means not found
+1. **In-repo** (`in_repo.rs`) — fetches `better-clone.toml` from the root of the `main` branch (`https://raw.githubusercontent.com/<owner>/<repo>/main/better-clone.toml`); a `404` means not found. When `github_token` is configured, the request carries a Bearer token so private repositories can be read; `401`/`403` returns an authentication error with a config hint
 2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table, ordered by `trustworthy` descending; if no exact row exists, it falls back to a `trustworthy = true` row with the same `repo-name` from another author to support forks, ordered by `author` ascending. An untrustworthy exact-author row returns `Untrustworthy` unless trust mode is enabled (in which case it is accepted as `Found`)
 3. **Default** (`create_blueprint.rs`) — generates a minimal `clone`-only blueprint; when `infer` mode is enabled it first tries `infer_blueprint.rs` (currently a stub that errors) and falls back to the clone-only blueprint
 
@@ -54,6 +54,8 @@ Nothing runs before the user approves the preview. Inputs are normalized by `Rep
 
 Today `Step::Clone`, `Step::Verify`, `Step::Install`, and `Step::CopyFile` execute. When `requirements` is non-empty, conversion inserts `Step::Verify` at the start of the plan, so verification happens before `clone` and appears in the preview; requirement tool names are validated as command names to prevent path-based command execution. After `clone`, the executor changes the process working directory into the cloned repository, so `copy_file` paths resolve inside it. `Step::DockerBuild` and `Step::Run` are accepted by the parser and preview but skipped by the executor. After successful setup with a generated default blueprint, the workflow uploads it to Supabase as untrustworthy (unless an untrustworthy exact-author row already exists); upload failures are shown as a warning and do not fail the command.
 
+Clone transport is preserved from the link supplied by the user: HTTPS links clone over HTTPS, `git@github.com:` links clone over SCP-style SSH, and `ssh://git@github.com/` links clone over SSH URLs. For HTTPS clones with `github_token` configured, the token is injected as an HTTP `Authorization` header via git process environment configuration (`GIT_CONFIG_COUNT`/`http.https://github.com/.extraheader`), never in the URL or command arguments, and `GIT_TERMINAL_PROMPT=0` makes invalid credentials fail fast. SSH clones do not receive the token and rely on the user's SSH agent/key setup. Authentication failures include a hint to update `github_token` or check SSH access.
+
 ## Configuration
 
 `app/config.rs` stores user settings in `config.toml` under the platform config directory:
@@ -61,6 +63,7 @@ Today `Step::Clone`, `Step::Verify`, `Step::Install`, and `Step::CopyFile` execu
 - `platform` — detected on first use and read-only; used by install/verify steps.
 - `trust` — when true, accepts unverified exact-author blueprints from the registry. Cross-author fallback always requires `trustworthy = true`.
 - `infer` — experimental inference switch; inference is not implemented yet.
+- `github_token` — optional personal access token for private GitHub lookups, inference API requests, and HTTPS clones. Displayed as configured/not set; clearing uses `better-clone config github_token clear`. On Unix the config file is written with `0600` permissions.
 
 ## Planned modules
 
