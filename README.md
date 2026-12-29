@@ -81,7 +81,7 @@ Config values are stored in `config.toml` under the platform config directory (`
 | --- | --- | --- | --- |
 | `platform` | OS name | detected OS | Read-only. Recorded on first use and used by install/verify steps |
 | `trust` | `true` / `false` | `false` | Accept unverified exact-author blueprints from the registry |
-| `infer` | `true` / `false` | `false` | Experimental inference mode; currently a stub that falls back to the default blueprint |
+| `infer` | `true` / `false` | `false` | Experimental inference mode; detects project files and infers blueprint requirements from the `tool_files` table, falling back to the default blueprint when inference fails |
 | `github_token` | GitHub PAT | not set | Token for private in-repo blueprint lookups, inference, and HTTPS clones |
 
 View a variable with `better-clone --config <variable>`. Set a writable boolean with `better-clone --config <variable> <true|false>`.
@@ -132,7 +132,7 @@ src/
 │   ├── mod.rs           # Blueprint lookup flow
 │   ├── create_blueprint.rs   # Default blueprint generation (with inference fallback)
 │   ├── in_repo.rs       # In-repo blueprint lookup
-│   ├── infer_blueprint.rs   # Blueprint inference (planned; currently a stub)
+│   ├── infer_blueprint.rs   # Blueprint inference from repository files
 │   └── supabase.rs      # Database blueprint lookup, upload, and syntax tables
 ├── executor/
 │   ├── mod.rs           # Step execution loop

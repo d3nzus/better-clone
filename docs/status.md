@@ -17,10 +17,9 @@
 - [x] Self-update check on run and `--update` self-update command (`app_config.latest_version`)
 - [x] `github_token` config for private GitHub blueprint lookups, inference API requests, and HTTPS clones
 - [x] SSH clone links preserved as SSH instead of normalized to HTTPS
+- [x] Project type detection / blueprint inference from repository files (`infer` mode; uses `tool_files` and warns that inferred blueprints may be inaccurate)
 
 **Not built yet**
-
-- [ ] Project type detection / blueprint inference (`infer` mode currently falls back to the default blueprint)
 - [ ] Running `docker_build` and `run` steps
 - [ ] Blueprint hash and signature checks
 - [ ] Database-level unique constraint / idempotent upload for concurrent duplicate uploads
