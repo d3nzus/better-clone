@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use serde::Deserialize;
@@ -10,6 +11,7 @@ const BLUEPRINTS_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/b
 const APP_CONFIG_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/app_config";
 const VERSION_SYNTAX_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/version_syntax";
 const INSTALL_SYNTAX_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/install_syntax";
+const TOOL_FILES_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/tool_files";
 const EMBEDDED_KEY: Option<&str> = option_env!("SUPABASE_PUBLIC_KEY");
 const DEFAULT_PUBLIC_KEY: &str = "sb_publishable_2mhdeu8LBGPi2T1gUq06GA_N6-dY0do";
 
@@ -94,6 +96,45 @@ pub fn install_syntax(tool: &str, platform: &str) -> Option<String> {
         .next()
         .map(|row| row.syntax.trim().to_string())
         .filter(|syntax| !syntax.is_empty())
+}
+
+#[derive(Deserialize)]
+struct ToolFileRow {
+    tool_name: String,
+    tool_file: String,
+}
+
+/// Fetch every row from the `tool_files` table and map file names to tool names.
+pub fn tool_files() -> Result<HashMap<String, String>, String> {
+    let key = public_key().ok_or_else(|| "supabase public key is not configured".to_string())?;
+    let url = format!("{TOOL_FILES_URL}?select=tool_name,tool_file");
+    let response = ureq::get(&url)
+        .set("apikey", &key)
+        .set("Authorization", &format!("Bearer {key}"))
+        .call()
+        .map_err(|err| match err {
+            ureq::Error::Status(code, response) => {
+                let body = response.into_string().unwrap_or_default();
+                format!("supabase tool_files request failed with status {code}: {body}")
+            }
+            err => format!("supabase tool_files request failed: {err}"),
+        })?;
+    let rows: Vec<ToolFileRow> = response
+        .into_json()
+        .map_err(|err| format!("failed to parse supabase tool_files response: {err}"))?;
+
+    Ok(rows
+        .into_iter()
+        .filter_map(|row| {
+            let tool_name = row.tool_name.trim().to_string();
+            let tool_file = row.tool_file.trim().to_string();
+            if tool_name.is_empty() || tool_file.is_empty() {
+                None
+            } else {
+                Some((tool_name, tool_file))
+            }
+        })
+        .collect())
 }
 
 #[derive(Deserialize)]

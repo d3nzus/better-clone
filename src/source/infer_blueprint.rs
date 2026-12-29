@@ -1,5 +1,8 @@
+use std::collections::HashMap;
+
 use crate::app::github;
 use crate::core::repo_ref::RepoRef;
+use crate::source::supabase;
 use serde::Deserialize;
 
 const GITHUB_API: &str = "https://api.github.com";
@@ -73,9 +76,55 @@ pub fn list_repo_files(repo_ref: &RepoRef) -> Result<Vec<String>, String> {
         .collect())
 }
 
-// Currently stubbed; returns an error until blueprint inference is implemented.
-pub fn infer_blueprint(_repo_ref: &RepoRef) -> Result<String, String> {
-    Err("blueprint inference is not implemented yet".to_string())
+/// Look up a repository file in the `tool_files` map.
+///
+/// Returns the mapped tool name when the file is a known key, or `Ok(None)`
+/// when it is not.
+pub fn crosscheck_file(
+    file: &str,
+    tool_files: &HashMap<String, String>,
+) -> Result<Option<String>, String> {
+    Ok(tool_files.get(file).cloned())
+}
+
+fn render_blueprint(repo_ref: &RepoRef, inferred_requirements: &[String]) -> String {
+    let mut blueprint = format!("schema = 1\nrepo = \"github.com/{}\"\n", repo_ref.slug());
+    blueprint.push_str(
+        "\n[meta]\ndescription = \"Inferred blueprint\"\nbefore_msg = \"This blueprint was inferred from project files and may not be accurate. Review the plan before continuing.\"\n",
+    );
+    if !inferred_requirements.is_empty() {
+        blueprint.push_str("\nrequirements = [\n");
+        for tool in inferred_requirements {
+            let quoted = toml::Value::String(tool.clone()).to_string();
+            blueprint.push_str(&format!("    {{ tool = {quoted} }},\n"));
+        }
+        blueprint.push_str("]\n");
+    }
+    blueprint.push_str("\n[[steps]]\ntype = \"clone\"\n");
+    blueprint
+}
+
+fn infer_blueprint_from(
+    repo_ref: &RepoRef,
+    repo_files: &[String],
+    tool_files: &HashMap<String, String>,
+) -> Result<String, String> {
+    let mut inferred_requirements = Vec::new();
+    for repo_file in repo_files {
+        if let Some(tool) = crosscheck_file(repo_file, tool_files)? {
+            if !inferred_requirements.contains(&tool) {
+                inferred_requirements.push(tool);
+            }
+        }
+    }
+
+    Ok(render_blueprint(repo_ref, &inferred_requirements))
+}
+
+pub fn infer_blueprint(repo_ref: &RepoRef) -> Result<String, String> {
+    let repo_files = list_repo_files(repo_ref)?;
+    let tool_files = supabase::tool_files()?;
+    infer_blueprint_from(repo_ref, &repo_files, &tool_files)
 }
 
 #[cfg(test)]
@@ -88,6 +137,41 @@ mod tests {
         assert_eq!(
             tree_url(&repo),
             "https://api.github.com/repos/example/web-app/git/trees/HEAD?recursive=1"
+        );
+    }
+
+    #[test]
+    fn crosschecks_repo_files_against_tool_files() {
+        let tool_files = HashMap::from([
+            ("Cargo.toml".to_string(), "Rust".to_string()),
+            ("package.json".to_string(), "node".to_string()),
+        ]);
+
+        assert_eq!(
+            crosscheck_file("Cargo.toml", &tool_files),
+            Ok(Some("Rust".to_string()))
+        );
+        assert_eq!(crosscheck_file("README.md", &tool_files), Ok(None));
+    }
+
+    #[test]
+    fn infers_requirements_from_repo_files() {
+        let repo = RepoRef::parse("https://github.com/example/web-app").unwrap();
+        let tool_files = HashMap::from([
+            ("Cargo.toml".to_string(), "Rust".to_string()),
+            ("package.json".to_string(), "node".to_string()),
+        ]);
+        let repo_files = vec![
+            "README.md".to_string(),
+            "Cargo.toml".to_string(),
+            "package.json".to_string(),
+            "Cargo.toml".to_string(),
+        ];
+
+        let blueprint = infer_blueprint_from(&repo, &repo_files, &tool_files).unwrap();
+        assert_eq!(
+            blueprint,
+            "schema = 1\nrepo = \"github.com/example/web-app\"\n\n[meta]\ndescription = \"Inferred blueprint\"\nbefore_msg = \"This blueprint was inferred from project files and may not be accurate. Review the plan before continuing.\"\n\nrequirements = [\n    { tool = \"Rust\" },\n    { tool = \"node\" },\n]\n\n[[steps]]\ntype = \"clone\"\n"
         );
     }
 
