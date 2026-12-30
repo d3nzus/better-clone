@@ -38,8 +38,14 @@ pub fn list_repo_files(repo_ref: &RepoRef) -> Result<Vec<String>, String> {
 
     let response = match response {
         Ok(response) => response,
-        Err(ureq::Error::Status(code, response)) if code == 401 || code == 403 => {
-            let _ = response.into_string();
+        Err(ureq::Error::Status(code, response)) if code == 401 || code == 403 || code == 429 => {
+            let body = response.into_string().unwrap_or_default();
+            if github::is_rate_limit_response(code, &body) {
+                return Err(format!(
+                    "GitHub API rate limit exceeded for github.com/{} (status {code}). Try again later or configure github_token to raise the limit.",
+                    repo_ref.slug()
+                ));
+            }
             return Err(format!(
                 "GitHub authentication failed for github.com/{} (status {code}). {}",
                 repo_ref.slug(),
