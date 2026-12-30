@@ -58,7 +58,7 @@ fn clone_https_with_token(repo: &str, dir: &str, token: &str) -> Result<String, 
         .replace(token, "[redacted]");
         if github::is_auth_failure(&details) {
             return Err(format!(
-                "GitHub rejected the clone of {repo}. Check that your configured github_token is valid and has read access to this repository. Update it with `better-clone config github_token <token>`."
+                "GitHub rejected the clone of {repo}. Check that your configured github_token is valid and has read access to this repository. Update it with `better-clone --config github_token <token>`."
             ));
         }
         return Err(format!(
@@ -75,11 +75,11 @@ fn clone_https_with_token(repo: &str, dir: &str, token: &str) -> Result<String, 
 fn clone_failure_message(repo: &str, status: &str, is_ssh: bool) -> String {
     if is_ssh {
         format!(
-            "git clone {repo} failed with {status}. Check that your SSH key is loaded and has access to the repository, or use an HTTPS link with `better-clone config github_token <token>`."
+            "git clone {repo} failed with {status}. Check that your SSH key is loaded and has access to the repository, or use an HTTPS link with `better-clone --config github_token <token>`."
         )
     } else {
         format!(
-            "git clone {repo} failed with {status}. If this is a private repository, run `better-clone config github_token <token>` or use an SSH link."
+            "git clone {repo} failed with {status}. If this is a private repository, run `better-clone --config github_token <token>` or use an SSH link."
         )
     }
 }

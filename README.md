@@ -91,10 +91,10 @@ View a variable with `better-clone --config <variable>`. Set a writable boolean 
 HTTPS clones and private blueprint lookups use `github_token`. Set one with:
 
 ```bash
-better-clone config github_token <token>
+better-clone --config github_token <token>
 ```
 
-Use a fine-grained PAT with access to the repository and `Contents: Read` permission, or a classic PAT with the `repo` scope. `better-clone config github_token` shows whether a token is configured without printing it, and `better-clone config github_token clear` removes it. On Unix, `config.toml` is written with `0600` permissions.
+Use a fine-grained PAT with access to the repository and `Contents: Read` permission, or a classic PAT with the `repo` scope. `better-clone --config github_token` shows whether a token is configured without printing it, and `better-clone --config github_token clear` removes it. On Unix, `config.toml` is written with `0600` permissions.
 
 SSH links are cloned over SSH using your existing SSH agent/key setup; the token is not sent to git for SSH clones. Note that the in-repo blueprint is fetched over HTTPS, so reading `better-clone.toml` from a private repository still requires `github_token` even when cloning with SSH.
 

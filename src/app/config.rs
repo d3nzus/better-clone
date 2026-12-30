@@ -184,7 +184,7 @@ fn get_value(variable: &str) -> Result<(), String> {
         }
         "infer" => "infer toggles inference mode. Inference mode is an experimental feature.",
         "github_token" => {
-            "github_token is a personal access token used for private GitHub lookups and HTTPS clones. Set it with `better-clone config github_token <token>` and clear it with `better-clone config github_token clear`."
+            "github_token is a personal access token used for private GitHub lookups and HTTPS clones. Set it with `better-clone --config github_token <token>` and clear it with `better-clone --config github_token clear`."
         }
         _ => "invalid variable",
     };

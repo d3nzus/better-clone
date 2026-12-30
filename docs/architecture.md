@@ -63,7 +63,7 @@ Clone transport is preserved from the link supplied by the user: HTTPS links clo
 - `platform` — detected on first use and read-only; used by install/verify steps.
 - `trust` — when true, accepts unverified exact-author blueprints from the registry. Cross-author fallback always requires `trustworthy = true`.
 - `infer` — experimental inference switch; when enabled, `better-clone` infers blueprint requirements from repository files via the Supabase `tool_files` table and falls back to the default clone-only blueprint if inference fails.
-- `github_token` — optional personal access token for private GitHub lookups, inference API requests, and HTTPS clones. Displayed as configured/not set; clearing uses `better-clone config github_token clear`. On Unix the config file is written with `0600` permissions.
+- `github_token` — optional personal access token for private GitHub lookups, inference API requests, and HTTPS clones. Displayed as configured/not set; clearing uses `better-clone --config github_token clear`. On Unix the config file is written with `0600` permissions.
 
 ## Planned modules
 
