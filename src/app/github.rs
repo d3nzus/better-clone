@@ -44,6 +44,19 @@ pub fn existing_git_config_count() -> usize {
         .unwrap_or(0)
 }
 
+pub fn is_rate_limit_response(status: u16, body: &str) -> bool {
+    if status == 429 {
+        return true;
+    }
+    if status != 403 {
+        return false;
+    }
+    let body = body.to_ascii_lowercase();
+    ["rate limit", "abuse detection"]
+        .iter()
+        .any(|needle| body.contains(needle))
+}
+
 pub fn is_auth_failure(output: &str) -> bool {
     let output = output.to_ascii_lowercase();
     [
@@ -90,6 +103,28 @@ mod tests {
         assert_eq!(map.get("GIT_CONFIG_COUNT").unwrap(), "3");
         assert!(map.contains_key("GIT_CONFIG_KEY_2"));
         assert!(map.contains_key("GIT_CONFIG_VALUE_2"));
+    }
+
+    #[test]
+    fn distinguishes_rate_limits_from_auth_failures() {
+        assert!(is_rate_limit_response(
+            403,
+            r#"{"message":"API rate limit exceeded for 1.2.3.4."}"#
+        ));
+        assert!(is_rate_limit_response(
+            403,
+            r#"{"message":"You have exceeded a secondary rate limit."}"#
+        ));
+        assert!(is_rate_limit_response(
+            403,
+            r#"{"message":"You have triggered an abuse detection mechanism."}"#
+        ));
+        assert!(is_rate_limit_response(429, ""));
+        assert!(!is_rate_limit_response(
+            403,
+            r#"{"message":"Resource not accessible by personal access token"}"#
+        ));
+        assert!(!is_rate_limit_response(401, "Bad credentials"));
     }
 
     #[test]

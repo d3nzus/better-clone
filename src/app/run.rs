@@ -47,6 +47,9 @@ fn run_repo(repo: &RepoRef) -> ExitCode {
     let message = match retrieved.origin {
         BlueprintOrigin::InRepo => "Blueprint loaded from repository",
         BlueprintOrigin::Supabase => "Blueprint loaded from registry",
+        BlueprintOrigin::Inferred => {
+            "Trustworthy blueprint not found. Blueprint inferred from repository files"
+        }
         BlueprintOrigin::Default => {
             "Trustworthy blueprint not found. Default blueprint loaded (clone only)"
         }
@@ -62,8 +65,10 @@ fn run_repo(repo: &RepoRef) -> ExitCode {
     };
     pin_plan_repo(&mut plan, repo);
 
-    let default_blueprint = (retrieved.origin == BlueprintOrigin::Default
-        && retrieved.should_upload)
+    let default_blueprint = (matches!(
+        retrieved.origin,
+        BlueprintOrigin::Default | BlueprintOrigin::Inferred
+    ) && retrieved.should_upload)
         .then_some((repo, retrieved.blueprint.as_str()));
     run_plan(plan, default_blueprint)
 }

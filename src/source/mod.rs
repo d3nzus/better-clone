@@ -19,6 +19,7 @@ pub enum RetrieveResult {
 pub enum BlueprintOrigin {
     InRepo,
     Supabase,
+    Inferred,
     Default,
 }
 
@@ -76,10 +77,11 @@ pub fn retrieve_blueprint_with_origin(repo_ref: &RepoRef) -> Result<RetrievedBlu
         return Err(errors.join("; "));
     }
 
-    let blueprint = create_blueprint::create_blueprint(repo_ref, config::infer());
+    let (blueprint, origin) =
+        create_blueprint::create_blueprint_with_origin(repo_ref, config::infer());
     Ok(RetrievedBlueprint {
         blueprint,
-        origin: BlueprintOrigin::Default,
+        origin,
         should_upload: !has_untrustworthy_blueprint,
     })
 }

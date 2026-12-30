@@ -66,7 +66,7 @@ command = "echo hello"
 
 ## Fallback and registry behavior
 
-When no blueprint is found in the repository or registry, `better-clone` falls back to a minimal default blueprint built in memory with a single `clone` step and passes it through the same parser as any other blueprint. If setup using that generated blueprint completes successfully, the blueprint is uploaded to the Supabase registry with `trustworthy = false`, unless Supabase already returned an untrustworthy row for the requested author (which prevents repeat uploads).
+When no blueprint is found in the repository or registry, `better-clone` generates one in memory and passes it through the same parser as any other blueprint. When `infer` mode is enabled, it first lists the repository files and matches them against the Supabase `tool_files` table, adding matching tools to `requirements` and a `[meta]` note warning that the blueprint was inferred and may not be accurate. If inference is disabled or fails, it falls back to a minimal clone-only blueprint with a single `clone` step. If setup using a generated blueprint completes successfully, the blueprint is uploaded to the Supabase registry with `trustworthy = false`, unless Supabase already returned an untrustworthy row for the requested author (which prevents repeat uploads).
 
 Registry lookup matches the requested `author` and `repo-name` first. If no exact row exists, it falls back to a `trustworthy = true` row with the same `repo-name` from another author to support forks. The plan's `repo` is always pinned to the repository link you passed, so a fork blueprint still clones your fork.
 
