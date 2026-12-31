@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.png" alt="better-clone logo" width="600" />
+</p>
+
 <h1 align="center">better-clone</h1>
 
 <p align="center">
