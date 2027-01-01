@@ -74,7 +74,7 @@ Clone options (can be placed before or after the link):
 | `--depth <n>` | Create a shallow clone with depth `n` |
 | `-b <name>`, `--branch <name>` | Clone and check out `<name>` instead of the default branch |
 
-Clones are blobless by default to keep downloads lighter; blobs from older history are fetched on demand by git. Combine `--full` with `--depth` or `--branch` if you want a full-history clone restricted to a single branch or depth.
+Clones are blobless by default to keep downloads lighter; blobs from older history are fetched on demand by git. Combine `--full` with `--depth` or `--branch` if you want a full-history clone restricted to a single branch or depth. When `--branch` is supplied, `postclone` checks that the branch exists on the remote repository before loading the blueprint.
 
 Accepted link formats:
 

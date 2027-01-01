@@ -9,6 +9,7 @@ use crate::core::blueprint::{Requirement, Step};
 use crate::core::plan::Plan;
 use crate::frontend::ui;
 use clone::clone_repo;
+pub use clone::validate_branch;
 use copy_file::copy_file;
 pub use install::install_dependency;
 pub use verify::verify_dependencies;

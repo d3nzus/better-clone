@@ -10,7 +10,7 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 1. `frontend/cli.rs` reads the command-line arguments.
 2. `core/repo_ref.rs` validates and normalizes repository links for GitHub, GitLab, Bitbucket, Codeberg, SourceHut, Azure DevOps, and self-hosted Git hosts.
-3. `app/run.rs` checks for updates, then calls `source/` to look for a blueprint in the repo, the registry, or build a default one.
+3. `app/run.rs` checks for updates, validates any requested `--branch` against the remote repository, then calls `source/` to look for a blueprint in the repo, the registry, or build a default one.
 4. `core/blueprint.rs` parses the TOML into a `Plan`, and the plan's `repo` is pinned to the requested link.
 5. `core/plan.rs` creates the human-readable preview.
 6. `frontend/ui.rs` asks for approval.

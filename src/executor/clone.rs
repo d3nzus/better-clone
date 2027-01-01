@@ -94,6 +94,67 @@ fn clone_https_with_token(
     Ok(dir.to_string())
 }
 
+pub fn validate_branch(repo: &str, branch: &str) -> Result<(), String> {
+    let target = format!("refs/heads/{branch}");
+    let mut command = Command::new("git");
+    command
+        .arg("ls-remote")
+        .arg("--heads")
+        .arg(repo)
+        .arg(&target)
+        .stdin(Stdio::null());
+
+    let token = if repo.starts_with("https://github.com/") {
+        config::github_token()
+    } else {
+        None
+    };
+    if let Some(token) = &token {
+        for (key, value) in github::git_auth_env(token, github::existing_git_config_count()) {
+            command.env(key, value);
+        }
+    }
+
+    let output = command
+        .output()
+        .map_err(|err| format!("failed to check branch `{branch}` in {repo}: {err}"))?;
+    if !output.status.success() {
+        let details = format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let details = match &token {
+            Some(token) => details.replace(token, "[redacted]"),
+            None => details,
+        };
+        if token.is_some() && github::is_auth_failure(&details) {
+            return Err(format!(
+                "GitHub rejected the branch check for {repo}. Check that your configured github_token is valid and has read access to this repository. Update it with `postclone --config github_token <token>`."
+            ));
+        }
+        let details = details.trim();
+        return Err(if details.is_empty() {
+            format!(
+                "failed to check branch `{branch}` in {repo}: {}",
+                output.status
+            )
+        } else {
+            format!("failed to check branch `{branch}` in {repo}: {details}")
+        });
+    }
+
+    let refs = String::from_utf8_lossy(&output.stdout);
+    let exists = refs
+        .lines()
+        .any(|line| line.split_whitespace().nth(1) == Some(target.as_str()));
+    if exists {
+        Ok(())
+    } else {
+        Err(format!("branch `{branch}` does not exist in {repo}"))
+    }
+}
+
 fn clone_failure_message(repo: &str, status: &str, is_ssh: bool) -> String {
     if is_ssh {
         format!(

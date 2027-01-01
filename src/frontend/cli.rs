@@ -43,6 +43,10 @@ pub fn parse() -> Result<Command, String> {
 }
 
 pub fn parse_from(mut args: Arguments) -> Result<Command, String> {
+    // Parse option/value pairs before scanning for command flags so values such
+    // as `--branch -h` cannot be mistaken for `-h`/`-u`/`--config`.
+    let clone_options = parse_clone_options(&mut args)?;
+
     if args.contains(["-h", "--help"]) {
         return Ok(Command::Help);
     }
@@ -58,8 +62,6 @@ pub fn parse_from(mut args: Arguments) -> Result<Command, String> {
     if args.contains("--config") {
         return parse_config(args);
     }
-
-    let clone_options = parse_clone_options(&mut args)?;
 
     let first = match args.opt_free_from_str::<String>() {
         Ok(Some(value)) => value,
@@ -108,6 +110,9 @@ fn parse_clone_options(args: &mut Arguments) -> Result<CloneOptions, String> {
                 "invalid branch name `{branch}`: must not start with `-`"
             ));
         }
+        if !is_valid_branch_name(branch) {
+            return Err(format!("invalid branch name `{branch}`"));
+        }
     }
 
     Ok(CloneOptions {
@@ -115,6 +120,25 @@ fn parse_clone_options(args: &mut Arguments) -> Result<CloneOptions, String> {
         depth,
         branch,
     })
+}
+
+fn is_valid_branch_name(branch: &str) -> bool {
+    !branch.is_empty()
+        && branch != "@"
+        && !branch.starts_with('/')
+        && !branch.ends_with('/')
+        && !branch.ends_with('.')
+        && !branch.contains("..")
+        && !branch.contains("//")
+        && !branch.contains("@{")
+        && branch
+            .split('/')
+            .all(|part| !part.is_empty() && !part.starts_with('.') && !part.ends_with(".lock"))
+        && !branch.chars().any(|character| {
+            character.is_whitespace()
+                || character.is_control()
+                || matches!(character, '~' | '^' | ':' | '?' | '*' | '[' | '\\')
+        })
 }
 
 fn parse_config(mut args: Arguments) -> Result<Command, String> {
@@ -206,5 +230,48 @@ mod tests {
         assert!(parse_args(&["https://github.com/example/web-app", "--branch"]).is_err());
         assert!(parse_args(&["https://github.com/example/web-app", "--branch", ""]).is_err());
         assert!(parse_args(&["https://github.com/example/web-app", "--branch", "-x"]).is_err());
+        for branch in [
+            "feature..x",
+            "feature x",
+            "feature\\x",
+            "feature/x.",
+            "/feature",
+            "feature/",
+            "feature//x",
+            "feature.lock",
+            ".hidden",
+            "bad:name",
+            "bad?name",
+            "bad*name",
+            "@",
+        ] {
+            assert!(
+                parse_args(&["https://github.com/example/web-app", "--branch", branch]).is_err(),
+                "expected invalid branch {branch:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn treats_branch_value_as_value_not_command_flag() {
+        assert!(parse_args(&["https://github.com/example/web-app", "--branch", "-h"]).is_err());
+        assert!(parse_args(&["https://github.com/example/web-app", "--branch", "-u"]).is_err());
+        assert!(
+            parse_args(&["https://github.com/example/web-app", "--branch", "--config"]).is_err()
+        );
+    }
+
+    #[test]
+    fn preserves_help_and_config_commands() {
+        assert_eq!(parse_args(&["--help"]).unwrap(), Command::Help);
+        assert_eq!(parse_args(&["--version"]).unwrap(), Command::Version);
+        assert_eq!(parse_args(&["--update"]).unwrap(), Command::Update);
+        match parse_args(&["--config", "trust", "true"]).unwrap() {
+            Command::Config(args) => {
+                assert_eq!(args.variable, "trust");
+                assert_eq!(args.value.as_deref(), Some("true"));
+            }
+            other => panic!("expected config command, got {other:?}"),
+        }
     }
 }

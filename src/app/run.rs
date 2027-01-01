@@ -33,6 +33,18 @@ fn run_repo(repo: &RepoRef, clone_options: CloneOptions) -> ExitCode {
         return ExitCode::from(1);
     }
 
+    if let Some(branch) = &clone_options.branch {
+        let branch_status = ui::start_activity(&format!("Checking branch `{branch}`…"));
+        match executor::validate_branch(&repo.clone_url(), branch) {
+            Ok(()) => branch_status.finish_with(&format!("Branch `{branch}` found.")),
+            Err(err) => {
+                branch_status.clear();
+                eprintln!("error: {err}");
+                return ExitCode::from(1);
+            }
+        }
+    }
+
     let search_status = ui::start_status("Searching for blueprint…");
     let retrieved = source::retrieve_blueprint_with_origin(repo);
     search_status.finish_with("Blueprint search completed.");
