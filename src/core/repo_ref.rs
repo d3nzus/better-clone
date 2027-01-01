@@ -296,7 +296,7 @@ fn parse_standard_path(
     let label = provider_label(provider, host);
 
     match provider {
-        Provider::GitHub | Provider::Bitbucket | Provider::Codeberg => {
+        Provider::GitHub | Provider::Bitbucket | Provider::Codeberg | Provider::Generic => {
             if segments.len() < 2 {
                 return Err(format!("{label} link must include both <owner> and <repo>"));
             }
@@ -309,18 +309,6 @@ fn parse_standard_path(
                 return Err(format!("{label} link must include both <owner> and <repo>"));
             }
             if segments.contains(&"-") {
-                return Err(format!("{label} link must point to the repository root"));
-            }
-        }
-        Provider::Generic => {
-            if segments.len() < 2 {
-                return Err(format!("{label} link must include both <owner> and <repo>"));
-            }
-            if segments.len() > 2
-                && segments[2..segments.len() - 1]
-                    .iter()
-                    .any(|segment| is_web_subpath_segment(segment))
-            {
                 return Err(format!("{label} link must point to the repository root"));
             }
         }
@@ -484,37 +472,6 @@ fn split_segments(path: &str) -> Result<Vec<&str>, String> {
         return Err("repository link has an empty path segment".to_string());
     }
     Ok(segments)
-}
-
-fn is_web_subpath_segment(segment: &str) -> bool {
-    matches!(
-        segment,
-        "-" | "src"
-            | "raw"
-            | "blob"
-            | "tree"
-            | "issues"
-            | "pulls"
-            | "pull"
-            | "wiki"
-            | "releases"
-            | "actions"
-            | "commit"
-            | "commits"
-            | "compare"
-            | "settings"
-            | "branches"
-            | "tags"
-            | "archive"
-            | "projects"
-            | "packages"
-            | "graphs"
-            | "network"
-            | "stargazers"
-            | "watchers"
-            | "milestones"
-            | "_git"
-    )
 }
 
 fn is_valid_github_owner(owner: &str) -> bool {
