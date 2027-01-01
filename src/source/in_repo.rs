@@ -43,27 +43,21 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
     let response = request.call();
 
     match response {
-        Ok(response) => match response.into_string() {
-            Ok(blueprint) => RetrieveResult::Found(blueprint),
-            Err(err) => {
-                RetrieveResult::Err(format!("failed to read in-repo blueprint response: {err}"))
+        Ok(response) => {
+            if is_login_html(repo_ref, response.header("content-type")) {
+                return RetrieveResult::NotFound;
             }
-        },
+            match response.into_string() {
+                Ok(blueprint) => RetrieveResult::Found(blueprint),
+                Err(err) => {
+                    RetrieveResult::Err(format!("failed to read in-repo blueprint response: {err}"))
+                }
+            }
+        }
         Err(ureq::Error::Status(404, _)) => RetrieveResult::NotFound,
         Err(ureq::Error::Status(code, response)) if code == 401 || code == 403 => {
             let _ = response.into_string();
-            if repo_ref.provider() == Provider::GitHub {
-                RetrieveResult::Err(format!(
-                    "GitHub authentication failed for github.com/{} (status {code}). {}",
-                    repo_ref.slug(),
-                    github::TOKEN_HINT
-                ))
-            } else {
-                RetrieveResult::Err(format!(
-                    "authentication failed for {} (status {code})",
-                    repo_ref.repo_id()
-                ))
-            }
+            auth_failure_result(repo_ref, code)
         }
         Err(ureq::Error::Status(code, response)) => {
             let body = response.into_string().unwrap_or_default();
@@ -71,6 +65,31 @@ pub fn retrieve_blueprint(repo_ref: &RepoRef) -> RetrieveResult {
         }
         Err(err) => RetrieveResult::Err(format!("in-repo request failed: {err}")),
     }
+}
+
+fn auth_failure_result(repo_ref: &RepoRef, code: u16) -> RetrieveResult {
+    if repo_ref.provider() == Provider::GitHub {
+        RetrieveResult::Err(format!(
+            "GitHub authentication failed for github.com/{} (status {code}). {}",
+            repo_ref.slug(),
+            github::TOKEN_HINT
+        ))
+    } else {
+        // Non-GitHub providers have no token configuration here, so an auth
+        // failure just means the in-repo blueprint is unavailable and lookup
+        // should continue to the registry/default blueprint.
+        RetrieveResult::NotFound
+    }
+}
+
+fn is_login_html(repo_ref: &RepoRef, content_type: Option<&str>) -> bool {
+    repo_ref.provider() != Provider::GitHub
+        && content_type.is_some_and(|value| {
+            value
+                .trim_start()
+                .to_ascii_lowercase()
+                .starts_with("text/html")
+        })
 }
 
 #[cfg(test)]
@@ -105,5 +124,29 @@ mod tests {
             blueprint_url(&codeberg),
             "https://codeberg.org/example/web-app/raw/branch/main/postclone.toml"
         );
+    }
+
+    #[test]
+    fn treats_non_github_auth_failures_as_missing_blueprints() {
+        let gitlab = RepoRef::parse("https://gitlab.com/example/web-app").unwrap();
+        assert_eq!(auth_failure_result(&gitlab, 401), RetrieveResult::NotFound);
+        assert_eq!(auth_failure_result(&gitlab, 403), RetrieveResult::NotFound);
+
+        let github = RepoRef::parse("https://github.com/example/web-app").unwrap();
+        assert!(matches!(
+            auth_failure_result(&github, 401),
+            RetrieveResult::Err(_)
+        ));
+    }
+
+    #[test]
+    fn ignores_non_github_login_pages() {
+        let gitlab = RepoRef::parse("https://gitlab.com/example/web-app").unwrap();
+        let github = RepoRef::parse("https://github.com/example/web-app").unwrap();
+
+        assert!(is_login_html(&gitlab, Some("text/html; charset=utf-8")));
+        assert!(!is_login_html(&gitlab, Some("text/plain")));
+        assert!(!is_login_html(&gitlab, None));
+        assert!(!is_login_html(&github, Some("text/html")));
     }
 }
