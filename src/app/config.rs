@@ -31,8 +31,7 @@ impl Config {
 fn config_path() -> Option<PathBuf> {
     #[cfg(windows)]
     {
-        env::var_os("APPDATA")
-            .map(|dir| PathBuf::from(dir).join("postclone").join("config.toml"))
+        env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join("postclone").join("config.toml"))
     }
 
     #[cfg(target_os = "macos")]

@@ -2,6 +2,7 @@ use std::process::ExitCode;
 
 use crate::app::update;
 use crate::core::blueprint;
+use crate::core::blueprint::CloneOptions;
 use crate::core::plan::Plan;
 use crate::core::repo_ref::RepoRef;
 use crate::executor;
@@ -11,7 +12,7 @@ use crate::source::{self, BlueprintOrigin};
 
 pub fn run(cli: Cli) -> ExitCode {
     match RepoRef::parse(&cli.link) {
-        Ok(repo) => run_repo(&repo),
+        Ok(repo) => run_repo(&repo, cli.clone_options),
         Err(err) => {
             eprintln!("error: {err}");
             ExitCode::from(2)
@@ -19,7 +20,7 @@ pub fn run(cli: Cli) -> ExitCode {
     }
 }
 
-fn run_repo(repo: &RepoRef) -> ExitCode {
+fn run_repo(repo: &RepoRef, clone_options: CloneOptions) -> ExitCode {
     let update_status = ui::start_activity("Checking for updates…");
     let pending_update = update::check_for_update();
     update_status.finish_with("Checking complete.");
@@ -64,6 +65,7 @@ fn run_repo(repo: &RepoRef) -> ExitCode {
         }
     };
     pin_plan_repo(&mut plan, repo);
+    plan.clone_options = clone_options;
 
     let default_blueprint = (matches!(
         retrieved.origin,
@@ -82,9 +84,7 @@ fn run_plan(plan: Plan, default_blueprint: Option<(&RepoRef, &str)>) -> ExitCode
     match ui::confirm_plan(&plan) {
         Ok(true) => match executor::execute(plan.clone()) {
             Ok(()) => {
-                println!(
-                    "Clone and setup completed successfully. Thank you for using postclone."
-                );
+                println!("Clone and setup completed successfully. Thank you for using postclone.");
                 if let Some(after_msg) = &plan.meta.after_msg {
                     println!();
                     ui::print_meta_note(after_msg);

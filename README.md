@@ -59,12 +59,22 @@ irm https://d3nzus.github.io/postclone/install.ps1 | iex
 ## Usage
 
 ```bash
-postclone <github-link>
+postclone <github-link> [options]
 postclone --config <variable> [value]
 postclone --help
 postclone --version
 postclone --update
 ```
+
+Clone options (can be placed before or after the link):
+
+| Option | Meaning |
+| --- | --- |
+| `--full`, `--no-blobless` | Clone full blob history instead of the default blobless clone (`--filter=blob:none`) |
+| `--depth <n>` | Create a shallow clone with depth `n` |
+| `-b <name>`, `--branch <name>` | Clone and check out `<name>` instead of the default branch |
+
+Clones are blobless by default to keep downloads lighter; blobs from older history are fetched on demand by git. Combine `--full` with `--depth` or `--branch` if you want a full-history clone restricted to a single branch or depth.
 
 Accepted link formats:
 

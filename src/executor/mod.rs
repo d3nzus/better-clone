@@ -17,7 +17,7 @@ pub fn execute(plan: Plan) -> Result<(), String> {
     for step in &plan.steps {
         match step {
             Step::Clone => {
-                let dir = clone_repo(&plan.clone_url)?;
+                let dir = clone_repo(&plan.clone_url, &plan.clone_options)?;
                 std::env::set_current_dir(&dir)
                     .map_err(|err| format!("failed to enter cloned repository {dir}: {err}"))?;
             }

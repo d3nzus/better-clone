@@ -3,6 +3,36 @@ use serde::Deserialize;
 
 use crate::core::plan::Plan;
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CloneOptions {
+    pub blobless: bool,
+    pub depth: Option<u64>,
+    pub branch: Option<String>,
+}
+
+impl Default for CloneOptions {
+    fn default() -> Self {
+        Self {
+            blobless: true,
+            depth: None,
+            branch: None,
+        }
+    }
+}
+
+impl CloneOptions {
+    pub fn describe(&self) -> Vec<String> {
+        let mut details = vec![if self.blobless { "default" } else { "full" }.to_string()];
+        if let Some(depth) = self.depth {
+            details.push(format!("depth {depth}"));
+        }
+        if let Some(branch) = &self.branch {
+            details.push(format!("branch {branch}"));
+        }
+        details
+    }
+}
+
 #[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
 pub struct Blueprint {
     #[serde(default)]
@@ -90,6 +120,7 @@ impl Blueprint {
         Plan {
             repo: self.repo,
             clone_url,
+            clone_options: CloneOptions::default(),
             commit: self.commit,
             meta: self.meta,
             requirements: self.requirements,

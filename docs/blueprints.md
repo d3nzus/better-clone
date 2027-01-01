@@ -58,7 +58,7 @@ command = "echo hello"
 
 | Type | Fields | Runs today? |
 | --- | --- | --- |
-| `clone` | None; uses the top-level `repo` | Yes |
+| `clone` | None; uses the top-level `repo` (clone filter/depth/branch are selected with CLI flags) | Yes |
 | `install` | None; installs every tool in `requirements` | Yes |
 | `copy_file` | `from`, `to` | Yes |
 | `docker_build` | `tag`, optional `optional` | Not yet |

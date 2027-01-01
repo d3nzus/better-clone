@@ -2,6 +2,7 @@ use std::fs;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use postclone::core::blueprint::CloneOptions;
 use postclone::core::blueprint::{Meta, Step};
 use postclone::core::plan::Plan;
 use postclone::executor;
@@ -33,6 +34,7 @@ fn executes_clone_step() {
     let plan = Plan {
         repo: source.to_string_lossy().into_owned(),
         clone_url: source.to_string_lossy().into_owned(),
+        clone_options: CloneOptions::default(),
         commit: None,
         meta: Meta::default(),
         requirements: vec![],
