@@ -1,10 +1,12 @@
 // Blueprint -> Plan + preview text
+use crate::core::blueprint::CloneOptions;
 use crate::core::blueprint::{Meta, Requirement, Step};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Plan {
     pub repo: String,
     pub clone_url: String,
+    pub clone_options: CloneOptions,
     pub commit: Option<String>,
     pub meta: Meta,
     pub requirements: Vec<Requirement>,
@@ -20,7 +22,7 @@ impl Plan {
         if let Some(before_msg) = &self.meta.before_msg {
             preview.push_str(&format!("Note from blueprint author:\n{before_msg}\n\n"));
         }
-        preview.push_str("better-clone will:\n");
+        preview.push_str("postclone will:\n");
         let visible_steps: Vec<String> = self
             .steps
             .iter()
@@ -43,10 +45,17 @@ impl Plan {
 
     pub(crate) fn describe_step(&self, step: &Step) -> Option<String> {
         match step {
-            Step::Clone => Some(match &self.commit {
-                Some(commit) => format!("Clone {} at {commit}", self.repo),
-                None => format!("Clone {}", self.repo),
-            }),
+            Step::Clone => {
+                let mut description = match &self.commit {
+                    Some(commit) => format!("Clone {} at {commit}", self.repo),
+                    None => format!("Clone {}", self.repo),
+                };
+                let details = self.clone_options.describe();
+                if !details.is_empty() {
+                    description.push_str(&format!(" ({})", details.join(", ")));
+                }
+                Some(description)
+            }
             Step::Verify => self.describe_requirements(),
             Step::Install => Some("Install dependencies".to_string()),
             Step::CopyFile { from, to } => Some(format!("Copy {from} to {to}")),

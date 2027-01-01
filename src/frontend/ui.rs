@@ -172,7 +172,7 @@ pub fn print_plan_preview(plan: &Plan) {
     }
     let _ = writeln!(
         out,
-        "{}better-clone will:{}",
+        "{}postclone will:{}",
         HEADING.render(),
         HEADING.render_reset()
     );

@@ -65,22 +65,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6"
 
 [[package]]
-name = "better-clone"
-version = "0.1.8"
-dependencies = [
- "anstream",
- "anstyle",
- "base64",
- "dotenvy",
- "indicatif",
- "pico-args",
- "serde",
- "serde_json",
- "toml",
- "ureq",
-]
-
-[[package]]
 name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -444,6 +428,22 @@ name = "portable-atomic"
 version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "05c8b63e8d9609db387f0324918f81d68fe27748f084ef092fb35954d0539a85"
+
+[[package]]
+name = "postclone"
+version = "0.1.8"
+dependencies = [
+ "anstream",
+ "anstyle",
+ "base64",
+ "dotenvy",
+ "indicatif",
+ "pico-args",
+ "serde",
+ "serde_json",
+ "toml",
+ "ureq",
+]
 
 [[package]]
 name = "potential_utf"

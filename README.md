@@ -1,26 +1,24 @@
-<p align="center">
-  <img src="docs/logo.png" alt="better-clone logo" width="600" />
-</p>
 
-<h1 align="center">better-clone</h1>
+
+<h1 align="center">postclone</h1>
 
 <p align="center">
   <i>git clone but with extra steps</i>
 </p>
 
 <p align="center">
-  <a href="https://github.com/d3nzus/better-clone/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/d3nzus/better-clone/actions/workflows/ci.yml/badge.svg" /></a>
-  <a href="https://github.com/d3nzus/better-clone/releases"><img alt="Version" src="https://img.shields.io/github/v/release/d3nzus/better-clone" /></a>
-  <a href="https://github.com/d3nzus/better-clone/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/d3nzus/better-clone" /></a>
-  <a href="https://github.com/d3nzus/better-clone/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/d3nzus/better-clone" /></a>
-  <a href="https://github.com/d3nzus/better-clone/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/d3nzus/better-clone/total" /></a>
+  <a href="https://github.com/d3nzus/postclone/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/d3nzus/postclone/actions/workflows/ci.yml/badge.svg" /></a>
+  <a href="https://github.com/d3nzus/postclone/releases"><img alt="Version" src="https://img.shields.io/github/v/release/d3nzus/postclone" /></a>
+  <a href="https://github.com/d3nzus/postclone/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/d3nzus/postclone" /></a>
+  <a href="https://github.com/d3nzus/postclone/stargazers"><img alt="GitHub stars" src="https://img.shields.io/github/stars/d3nzus/postclone" /></a>
+  <a href="https://github.com/d3nzus/postclone/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/d3nzus/postclone/total" /></a>
 </p>
 
 Setting up a project you just cloned usually means copying commands from a README or running a setup script you have not read. 
-`better-clone` adds a layer of automation by performing those steps for you. It reads off pre-defined steps from a .toml blueprint file unique to your repo.
+`postclone` adds a layer of automation by performing those steps for you. It reads off pre-defined steps from a .toml blueprint file unique to your repo.
 
 <p align="center">
-  <img src="docs/demo.gif" alt="better-clone demo" width="600" />
+  <img src="docs/demo.gif" alt="postclone demo" width="600" />
 </p>
 
 
@@ -49,69 +47,38 @@ Setting up a project you just cloned usually means copying commands from a READM
 Linux (x86_64):
 
 ```bash
-curl -fsSL https://d3nzus.github.io/better-clone/install.sh | bash
+curl -fsSL https://d3nzus.github.io/postclone/install.sh | bash
 ```
 
 Windows (PowerShell):
 
 ```powershell
-irm https://d3nzus.github.io/better-clone/install.ps1 | iex
+irm https://d3nzus.github.io/postclone/install.ps1 | iex
 ```
 
 ## Usage
 
 ```bash
-better-clone <github-link>
-better-clone --config <variable> [value]
-better-clone --help
-better-clone --version
-better-clone --update
+postclone <repo-link> [options]
+postclone --config <variable> [value]
+postclone --help
+postclone --version
+postclone --update
 ```
 
-Accepted link formats:
+To know more about usage, see [docs/usage.md](docs/usage.md).
 
-| Format | Example |
-| --- | --- |
-| HTTPS | `https://github.com/owner/repo` |
-| HTTPS with `.git` | `https://github.com/owner/repo.git` |
-| SCP-style SSH | `git@github.com:owner/repo.git` |
-| SSH URL | `ssh://git@github.com/owner/repo.git` |
+## Use your repo with postclone
 
-### Configuration
+If you want your repository to be usable by `postclone`, add a `postclone.toml` file to the root of your repository's `main` branch.
 
-Config values are stored in `config.toml` under the platform config directory (`~/.config/better-clone/config.toml` on Linux, `~/Library/Application Support/better-clone/config.toml` on macOS, `%APPDATA%\better-clone\config.toml` on Windows).
-
-| Variable | Values | Default | Meaning |
-| --- | --- | --- | --- |
-| `platform` | OS name | detected OS | Read-only. Recorded on first use and used by install/verify steps |
-| `trust` | `true` / `false` | `false` | Accept unverified exact-author blueprints from the registry |
-| `infer` | `true` / `false` | `false` | Experimental inference mode; detects project files and infers blueprint requirements from the `tool_files` table, falling back to the default blueprint when inference fails |
-| `github_token` | GitHub PAT | not set | Token for private in-repo blueprint lookups, inference, and HTTPS clones |
-
-View a variable with `better-clone --config <variable>`. Set a writable boolean with `better-clone --config <variable> <true|false>`.
-
-### Private repositories
-
-HTTPS clones and private blueprint lookups use `github_token`. Set one with:
-
-```bash
-better-clone --config github_token <token>
-```
-
-Use a fine-grained PAT with access to the repository and `Contents: Read` permission, or a classic PAT with the `repo` scope. `better-clone --config github_token` shows whether a token is configured without printing it, and `better-clone --config github_token clear` removes it. On Unix, `config.toml` is written with `0600` permissions.
-
-SSH links are cloned over SSH using your existing SSH agent/key setup; the token is not sent to git for SSH clones. Note that the in-repo blueprint is fetched over HTTPS, so reading `better-clone.toml` from a private repository still requires `github_token` even when cloning with SSH.
-
-## Use your repo with better-clone
-
-If you want your repository to be usable by `better-clone`, add a `better-clone.toml` file to the root of your repository's `main` branch.
-
-`better-clone` checks for it automatically before looking in the registry, so an in-repo blueprint always takes priority. If the file exists, `better-clone` loads it directly instead of using the registry or the default blueprint; an invalid in-repo blueprint causes the run to fail with a parse error rather than falling back.
+`postclone` checks for it automatically before looking in the registry, so an in-repo blueprint always takes priority. If the file exists, `postclone` loads it directly instead of using the registry or the default blueprint; an invalid in-repo blueprint causes the run to fail with a parse error rather than falling back.
 
 See [Blueprint format](docs/blueprints.md) for the full file format and step types.
 
 ## Documentation
 
+- [Usage](docs/usage.md)
 - [Blueprint format](docs/blueprints.md)
 - [How it works](docs/architecture.md)
 - [Blueprint registry](docs/registry.md)
@@ -129,7 +96,7 @@ src/
 │   └── ui.rs            # Approval prompt and terminal helpers
 ├── core/
 │   ├── mod.rs
-│   ├── repo_ref.rs      # GitHub link parsing and validation
+│   ├── repo_ref.rs      # Repository link parsing and validation
 │   ├── blueprint.rs     # Blueprint and Step types (serde)
 │   └── plan.rs          # Plan and preview text
 ├── source/
@@ -174,4 +141,4 @@ Contributions of all kinds are welcome, including bug fixes, new blueprint steps
 
 ## Code of Conduct
 
-This project follows the [Code of Conduct](CODE_OF_CONDUCT.md). Please be respectful and constructive, and help keep `better-clone` a welcoming environment for everyone.
+This project follows the [Code of Conduct](CODE_OF_CONDUCT.md). Please be respectful and constructive, and help keep `postclone` a welcoming environment for everyone.

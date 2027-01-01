@@ -2,9 +2,10 @@ use std::fs;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use better_clone::core::blueprint::{Meta, Step};
-use better_clone::core::plan::Plan;
-use better_clone::executor;
+use postclone::core::blueprint::CloneOptions;
+use postclone::core::blueprint::{Meta, Step};
+use postclone::core::plan::Plan;
+use postclone::executor;
 
 #[test]
 fn executes_clone_step() {
@@ -13,7 +14,7 @@ fn executes_clone_step() {
         .unwrap()
         .as_nanos();
     let base = std::env::temp_dir().join(format!(
-        "better-clone-executor-test-{}-{nonce}",
+        "postclone-executor-test-{}-{nonce}",
         std::process::id()
     ));
     let source = base.join("source.git");
@@ -33,6 +34,7 @@ fn executes_clone_step() {
     let plan = Plan {
         repo: source.to_string_lossy().into_owned(),
         clone_url: source.to_string_lossy().into_owned(),
+        clone_options: CloneOptions::default(),
         commit: None,
         meta: Meta::default(),
         requirements: vec![],
@@ -44,6 +46,55 @@ fn executes_clone_step() {
 
     result.unwrap();
     assert!(work.join("source").exists());
+
+    let _ = fs::remove_dir_all(&base);
+}
+
+#[test]
+fn validates_remote_branch_existence() {
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let base = std::env::temp_dir().join(format!(
+        "postclone-branch-test-{}-{nonce}",
+        std::process::id()
+    ));
+    let repo = base.join("repo");
+    fs::create_dir_all(&repo).unwrap();
+
+    let init = Command::new("git")
+        .args(["init", "-b", "main"])
+        .arg(&repo)
+        .status()
+        .unwrap();
+    assert!(init.success());
+    fs::write(repo.join("README.md"), "test\n").unwrap();
+    for args in [
+        vec!["-C", repo.to_str().unwrap(), "add", "."],
+        vec![
+            "-C",
+            repo.to_str().unwrap(),
+            "-c",
+            "user.name=Postclone Test",
+            "-c",
+            "user.email=test@example.com",
+            "commit",
+            "-m",
+            "init",
+        ],
+        vec!["-C", repo.to_str().unwrap(), "branch", "feature/x"],
+    ] {
+        let status = Command::new("git").args(args).status().unwrap();
+        assert!(status.success());
+    }
+
+    let repo_url = repo.to_string_lossy();
+    assert!(executor::validate_branch(&repo_url, "main").is_ok());
+    assert!(executor::validate_branch(&repo_url, "feature/x").is_ok());
+
+    let err = executor::validate_branch(&repo_url, "missing").unwrap_err();
+    assert!(err.contains("does not exist"), "unexpected error: {err}");
 
     let _ = fs::remove_dir_all(&base);
 }

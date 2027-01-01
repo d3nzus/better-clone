@@ -1,7 +1,7 @@
-use better_clone::core::blueprint::{self, Step};
-use better_clone::core::repo_ref::RepoRef;
-use better_clone::source::create_blueprint;
-use better_clone::source::{self, RetrieveResult};
+use postclone::core::blueprint::{self, Step};
+use postclone::core::repo_ref::RepoRef;
+use postclone::source::create_blueprint;
+use postclone::source::{self, RetrieveResult};
 
 #[test]
 fn creates_blueprint_text_for_repo() {
@@ -17,6 +17,24 @@ repo = \"github.com/example/web-app\"
 type = \"clone\"
 "
     );
+}
+
+#[test]
+fn creates_blueprint_text_for_non_github_repo() {
+    let repo = RepoRef::parse("https://gitlab.com/group/subgroup/web-app.git").unwrap();
+    let blueprint = create_blueprint::create_blueprint(&repo, false);
+    assert_eq!(
+        blueprint,
+        "\
+schema = 1
+repo = \"gitlab.com/group/subgroup/web-app\"
+
+[[steps]]
+type = \"clone\"
+"
+    );
+    let plan = blueprint::parse(&blueprint).unwrap();
+    assert_eq!(plan.clone_url, "https://gitlab.com/group/subgroup/web-app");
 }
 
 #[test]

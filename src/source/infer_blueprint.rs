@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::app::github;
-use crate::core::repo_ref::RepoRef;
+use crate::core::repo_ref::{Provider, RepoRef};
 use crate::source::supabase;
 use serde::Deserialize;
 
@@ -28,11 +28,18 @@ pub fn tree_url(repo_ref: &RepoRef) -> String {
 
 /// Fetch the repository file list from the GitHub trees API.
 pub fn list_repo_files(repo_ref: &RepoRef) -> Result<Vec<String>, String> {
+    if repo_ref.provider() != Provider::GitHub {
+        return Err(format!(
+            "blueprint inference is only supported for GitHub repositories (got {})",
+            repo_ref.repo_id()
+        ));
+    }
+
     let url = tree_url(repo_ref);
     let request = github::with_auth(
         ureq::get(&url)
             .set("Accept", "application/vnd.github+json")
-            .set("User-Agent", "better-clone"),
+            .set("User-Agent", "postclone"),
     );
     let response = request.call();
 
@@ -99,7 +106,7 @@ pub fn crosscheck_file(
 }
 
 fn render_blueprint(repo_ref: &RepoRef, inferred_requirements: &[String]) -> String {
-    let mut blueprint = format!("schema = 1\nrepo = \"github.com/{}\"\n", repo_ref.slug());
+    let mut blueprint = format!("schema = 1\nrepo = \"{}\"\n", repo_ref.repo_id());
     if !inferred_requirements.is_empty() {
         blueprint.push_str("\nrequirements = [\n");
         for tool in inferred_requirements {
@@ -200,8 +207,8 @@ mod tests {
 
     #[test]
     #[ignore = "requires a configured github_token with access to the private repository"]
-    fn lists_files_for_better_clone_repo() {
-        let repo = RepoRef::parse("https://github.com/d3nzus/better-clone").unwrap();
+    fn lists_files_for_postclone_repo() {
+        let repo = RepoRef::parse("https://github.com/d3nzus/postclone").unwrap();
         let files = list_repo_files(&repo).unwrap();
 
         assert!(files.contains(&"Cargo.toml".to_string()));

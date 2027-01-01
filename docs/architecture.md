@@ -1,6 +1,6 @@
 # Architecture
 
-`better-clone` takes a GitHub link, loads a TOML blueprint, shows the steps for approval, then executes them.
+`postclone` takes a repository link, loads a TOML blueprint, shows the steps for approval, then executes them.
 
 ## How it works
 
@@ -9,8 +9,8 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 ```
 
 1. `frontend/cli.rs` reads the command-line arguments.
-2. `core/repo_ref.rs` validates and normalizes the GitHub link.
-3. `app/run.rs` checks for updates, then calls `source/` to look for a blueprint in the repo, the registry, or build a default one.
+2. `core/repo_ref.rs` validates and normalizes repository links for GitHub, GitLab, Bitbucket, Codeberg, SourceHut, Azure DevOps, and self-hosted Git hosts.
+3. `app/run.rs` checks for updates, validates any requested `--branch` against the remote repository, then calls `source/` to look for a blueprint in the repo, the registry, or build a default one.
 4. `core/blueprint.rs` parses the TOML into a `Plan`, and the plan's `repo` is pinned to the requested link.
 5. `core/plan.rs` creates the human-readable preview.
 6. `frontend/ui.rs` asks for approval.
@@ -22,7 +22,7 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 | --- | --- | --- |
 | CLI | `frontend/cli.rs`, `main.rs` | Parse arguments, dispatch commands, map errors to exit codes |
 | Workflow | `app/run.rs` | Coordinate update check, lookup, parsing, preview, execution, and upload |
-| Validation | `core/repo_ref.rs` | Parse and validate GitHub links into a `RepoRef` (`owner`, `name`) |
+| Validation | `core/repo_ref.rs` | Parse and validate repository links into a `RepoRef` (`host`, `owner`, `name`, provider) |
 | Lookup | `source/` | Resolve a blueprint string for a `RepoRef` |
 | Parsing | `core/blueprint.rs` | Deserialize TOML into `Blueprint`, convert to `Plan` |
 | Preview | `core/plan.rs` | Render a human-readable preview of a `Plan` |
@@ -33,7 +33,7 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 `retrieve_blueprint` checks sources in order:
 
-1. **In-repo** (`in_repo.rs`) — fetches `better-clone.toml` from the root of the `main` branch (`https://raw.githubusercontent.com/<owner>/<repo>/main/better-clone.toml`); a `404` means not found. When `github_token` is configured, the request carries a Bearer token so private repositories can be read; `401`/`403` returns an authentication error with a config hint
+1. **In-repo** (`in_repo.rs`) — fetches `postclone.toml` from the root of the `main` branch (`https://raw.githubusercontent.com/<owner>/<repo>/main/postclone.toml`); a `404` means not found. When `github_token` is configured, the request carries a Bearer token so private repositories can be read; `401`/`403` returns an authentication error with a config hint. For non-GitHub providers there is no token configuration, so `401`/`403` and HTML login pages are treated as not found so lookup continues to the registry/default blueprint
 2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table, ordered by `trustworthy` descending; if no exact row exists, it falls back to a `trustworthy = true` row with the same `repo-name` from another author to support forks, ordered by `author` ascending. An untrustworthy exact-author row returns `Untrustworthy` unless trust mode is enabled (in which case it is accepted as `Found`)
 3. **Inferred / Default** (`create_blueprint.rs`) — when `infer` mode is enabled, `infer_blueprint.rs` lists repository files through the GitHub trees API and cross-checks them against the Supabase `tool_files` table (`tool_name` file names mapped to `tool_file` tools). Matching files become `requirements` in the generated blueprint, which includes a `[meta]` warning that it was inferred and may not be accurate. If inference fails or is disabled, a minimal `clone`-only blueprint is generated instead. Inferred and default results are distinguished by `BlueprintOrigin::Inferred` and `BlueprintOrigin::Default`.
 
@@ -41,7 +41,7 @@ Each source returns `RetrieveResult` (`Found(String)`, `NotFound`, `Untrustworth
 
 ## Data model
 
-- `RepoRef` — validated repository identity; provides `slug()`, `web_url()`, `clone_url()`.
+- `RepoRef` — validated repository identity; provides `slug()`, `web_url()`, `clone_url()`, `repo_id()`, and `provider()`.
 - `Blueprint` — parsed TOML document (`schema`, `repo`, `commit`, `requirements`, `meta`, `steps`).
 - `Plan` — executable form (`repo`, `commit`, `requirements`, `steps`); created by `Blueprint::into_plan`.
 - `Step` — tagged enum (`clone`, `verify`, `install`, `copy_file`, `docker_build`, `run`). `Blueprint::into_plan` inserts `verify` at the start of the plan when `requirements` is non-empty; blueprints cannot declare `verify` explicitly.
@@ -58,12 +58,12 @@ Clone transport is preserved from the link supplied by the user: HTTPS links clo
 
 ## Configuration
 
-`app/config.rs` stores user settings in `config.toml` under the platform config directory:
+`app/config.rs` stores user settings in `config.toml` under the platform config directory. If the current `postclone` config file does not exist, the legacy `better-clone` config directory is read as a fallback; the next write uses the new location.
 
 - `platform` — detected on first use and read-only; used by install/verify steps.
 - `trust` — when true, accepts unverified exact-author blueprints from the registry. Cross-author fallback always requires `trustworthy = true`.
-- `infer` — experimental inference switch; when enabled, `better-clone` infers blueprint requirements from repository files via the Supabase `tool_files` table and falls back to the default clone-only blueprint if inference fails.
-- `github_token` — optional personal access token for private GitHub lookups, inference API requests, and HTTPS clones. Displayed as configured/not set; clearing uses `better-clone --config github_token clear`. On Unix the config file is written with `0600` permissions.
+- `infer` — experimental inference switch; when enabled, `postclone` infers blueprint requirements from repository files via the Supabase `tool_files` table and falls back to the default clone-only blueprint if inference fails.
+- `github_token` — optional personal access token for private GitHub lookups, inference API requests, and HTTPS clones. Displayed as configured/not set; clearing uses `postclone --config github_token clear`. On Unix the config file is written with `0600` permissions.
 
 ## Planned modules
 
@@ -74,4 +74,4 @@ Clone transport is preserved from the link supplied by the user: HTTPS links clo
 
 - `0` — success (including cancelled clone)
 - `1` — runtime/parse/source/execution error
-- `2` — invalid CLI arguments or invalid GitHub link
+- `2` — invalid CLI arguments or invalid repository link

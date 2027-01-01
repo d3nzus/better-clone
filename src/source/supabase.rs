@@ -4,7 +4,7 @@ use std::sync::OnceLock;
 use serde::Deserialize;
 
 use crate::app::config;
-use crate::core::repo_ref::RepoRef;
+use crate::core::repo_ref::{Provider, RepoRef};
 use crate::source::RetrieveResult;
 
 const BLUEPRINTS_URL: &str = "https://ootwuvokusnaynactdnm.supabase.co/rest/v1/blueprints";
@@ -144,17 +144,33 @@ struct BlueprintRow {
     trustworthy: bool,
 }
 
+fn registry_author(repo_ref: &RepoRef) -> String {
+    match repo_ref.provider() {
+        Provider::GitHub => repo_ref.owner.clone(),
+        _ => format!("{}/{}", repo_ref.authority(), repo_ref.owner),
+    }
+}
+
 fn author_repo_url(repo_ref: &RepoRef) -> String {
     format!(
         "{BLUEPRINTS_URL}?author=eq.{}&repo-name=eq.{}&select=blueprint-string,trustworthy&order=trustworthy.desc&limit=1",
-        repo_ref.owner, repo_ref.name
+        registry_author(repo_ref),
+        repo_ref.name
     )
+}
+
+fn fallback_author_filter(repo_ref: &RepoRef) -> String {
+    match repo_ref.provider() {
+        Provider::GitHub => "author=not.like.*/*".to_string(),
+        _ => format!("author=like.{}/*", repo_ref.authority()),
+    }
 }
 
 fn fallback_repo_url(repo_ref: &RepoRef) -> String {
     format!(
-        "{BLUEPRINTS_URL}?repo-name=eq.{}&trustworthy=eq.true&select=blueprint-string,trustworthy&order=author.asc&limit=1",
-        repo_ref.name
+        "{BLUEPRINTS_URL}?repo-name=eq.{}&trustworthy=eq.true&{}&select=blueprint-string,trustworthy&order=author.asc&limit=1",
+        repo_ref.name,
+        fallback_author_filter(repo_ref)
     )
 }
 
@@ -174,14 +190,18 @@ fn resolve_fallback_row(rows: Vec<BlueprintRow>) -> RetrieveResult {
         .unwrap_or(RetrieveResult::NotFound)
 }
 
-pub fn upload_blueprint(repo_ref: &RepoRef, blueprint_string: &str) -> Result<(), String> {
-    let key = public_key().ok_or_else(|| "supabase public key is not configured".to_string())?;
-    let payload = serde_json::json!({
-        "author": repo_ref.owner.as_str(),
+fn upload_payload(repo_ref: &RepoRef, blueprint_string: &str) -> serde_json::Value {
+    serde_json::json!({
+        "author": registry_author(repo_ref),
         "repo-name": repo_ref.name.as_str(),
         "blueprint-string": blueprint_string,
         "trustworthy": false,
-    });
+    })
+}
+
+pub fn upload_blueprint(repo_ref: &RepoRef, blueprint_string: &str) -> Result<(), String> {
+    let key = public_key().ok_or_else(|| "supabase public key is not configured".to_string())?;
+    let payload = upload_payload(repo_ref, blueprint_string);
 
     match ureq::post(BLUEPRINTS_URL)
         .set("apikey", &key)
@@ -269,9 +289,48 @@ mod tests {
         assert_eq!(
             fallback_repo_url(&repo),
             format!(
-                "{BLUEPRINTS_URL}?repo-name=eq.web-app&trustworthy=eq.true&select=blueprint-string,trustworthy&order=author.asc&limit=1"
+                "{BLUEPRINTS_URL}?repo-name=eq.web-app&trustworthy=eq.true&author=not.like.*/*&select=blueprint-string,trustworthy&order=author.asc&limit=1"
             )
         );
+    }
+
+    #[test]
+    fn scopes_blueprint_lookup_urls_by_host() {
+        let github = RepoRef::parse("https://github.com/example/web-app").unwrap();
+        let gitlab = RepoRef::parse("https://gitlab.com/example/web-app").unwrap();
+        let generic = RepoRef::parse("https://git.example.com:3000/example/web-app").unwrap();
+
+        assert_ne!(author_repo_url(&github), author_repo_url(&gitlab));
+        assert_eq!(
+            author_repo_url(&gitlab),
+            format!(
+                "{BLUEPRINTS_URL}?author=eq.gitlab.com/example&repo-name=eq.web-app&select=blueprint-string,trustworthy&order=trustworthy.desc&limit=1"
+            )
+        );
+        assert_eq!(
+            fallback_repo_url(&gitlab),
+            format!(
+                "{BLUEPRINTS_URL}?repo-name=eq.web-app&trustworthy=eq.true&author=like.gitlab.com/*&select=blueprint-string,trustworthy&order=author.asc&limit=1"
+            )
+        );
+        assert_eq!(
+            author_repo_url(&generic),
+            format!(
+                "{BLUEPRINTS_URL}?author=eq.git.example.com:3000/example&repo-name=eq.web-app&select=blueprint-string,trustworthy&order=trustworthy.desc&limit=1"
+            )
+        );
+        assert_eq!(
+            fallback_repo_url(&generic),
+            format!(
+                "{BLUEPRINTS_URL}?repo-name=eq.web-app&trustworthy=eq.true&author=like.git.example.com:3000/*&select=blueprint-string,trustworthy&order=author.asc&limit=1"
+            )
+        );
+
+        assert_eq!(
+            upload_payload(&gitlab, "blueprint")["author"],
+            "gitlab.com/example"
+        );
+        assert_eq!(upload_payload(&github, "blueprint")["author"], "example");
     }
 
     #[test]
