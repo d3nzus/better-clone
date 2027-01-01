@@ -1,7 +1,7 @@
-use better_clone::core::blueprint::{self, Step};
-use better_clone::core::repo_ref::RepoRef;
-use better_clone::source::create_blueprint;
-use better_clone::source::{self, RetrieveResult};
+use postclone::core::blueprint::{self, Step};
+use postclone::core::repo_ref::RepoRef;
+use postclone::source::create_blueprint;
+use postclone::source::{self, RetrieveResult};
 
 #[test]
 fn creates_blueprint_text_for_repo() {

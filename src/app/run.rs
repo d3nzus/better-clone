@@ -28,7 +28,7 @@ fn run_repo(repo: &RepoRef) -> ExitCode {
             "A new version is available: {latest} (you have {})",
             env!("CARGO_PKG_VERSION")
         );
-        eprintln!("Run `better-clone --update` to update.");
+        eprintln!("Run `postclone --update` to update.");
         return ExitCode::from(1);
     }
 
@@ -83,7 +83,7 @@ fn run_plan(plan: Plan, default_blueprint: Option<(&RepoRef, &str)>) -> ExitCode
         Ok(true) => match executor::execute(plan.clone()) {
             Ok(()) => {
                 println!(
-                    "Clone and setup completed successfully. Thank you for using better-clone."
+                    "Clone and setup completed successfully. Thank you for using postclone."
                 );
                 if let Some(after_msg) = &plan.meta.after_msg {
                     println!();

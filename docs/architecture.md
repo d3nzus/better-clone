@@ -1,6 +1,6 @@
 # Architecture
 
-`better-clone` takes a GitHub link, loads a TOML blueprint, shows the steps for approval, then executes them.
+`postclone` takes a GitHub link, loads a TOML blueprint, shows the steps for approval, then executes them.
 
 ## How it works
 
@@ -33,7 +33,7 @@ link ──► validate ──► find blueprint ──► parse ──► previ
 
 `retrieve_blueprint` checks sources in order:
 
-1. **In-repo** (`in_repo.rs`) — fetches `better-clone.toml` from the root of the `main` branch (`https://raw.githubusercontent.com/<owner>/<repo>/main/better-clone.toml`); a `404` means not found. When `github_token` is configured, the request carries a Bearer token so private repositories can be read; `401`/`403` returns an authentication error with a config hint
+1. **In-repo** (`in_repo.rs`) — fetches `postclone.toml` from the root of the `main` branch (`https://raw.githubusercontent.com/<owner>/<repo>/main/postclone.toml`); a `404` means not found. When `github_token` is configured, the request carries a Bearer token so private repositories can be read; `401`/`403` returns an authentication error with a config hint
 2. **Supabase** (`supabase.rs`) — fetches a matching row by `author` and `repo-name` from the `blueprints` table, ordered by `trustworthy` descending; if no exact row exists, it falls back to a `trustworthy = true` row with the same `repo-name` from another author to support forks, ordered by `author` ascending. An untrustworthy exact-author row returns `Untrustworthy` unless trust mode is enabled (in which case it is accepted as `Found`)
 3. **Inferred / Default** (`create_blueprint.rs`) — when `infer` mode is enabled, `infer_blueprint.rs` lists repository files through the GitHub trees API and cross-checks them against the Supabase `tool_files` table (`tool_name` file names mapped to `tool_file` tools). Matching files become `requirements` in the generated blueprint, which includes a `[meta]` warning that it was inferred and may not be accurate. If inference fails or is disabled, a minimal `clone`-only blueprint is generated instead. Inferred and default results are distinguished by `BlueprintOrigin::Inferred` and `BlueprintOrigin::Default`.
 
@@ -62,8 +62,8 @@ Clone transport is preserved from the link supplied by the user: HTTPS links clo
 
 - `platform` — detected on first use and read-only; used by install/verify steps.
 - `trust` — when true, accepts unverified exact-author blueprints from the registry. Cross-author fallback always requires `trustworthy = true`.
-- `infer` — experimental inference switch; when enabled, `better-clone` infers blueprint requirements from repository files via the Supabase `tool_files` table and falls back to the default clone-only blueprint if inference fails.
-- `github_token` — optional personal access token for private GitHub lookups, inference API requests, and HTTPS clones. Displayed as configured/not set; clearing uses `better-clone --config github_token clear`. On Unix the config file is written with `0600` permissions.
+- `infer` — experimental inference switch; when enabled, `postclone` infers blueprint requirements from repository files via the Supabase `tool_files` table and falls back to the default clone-only blueprint if inference fails.
+- `github_token` — optional personal access token for private GitHub lookups, inference API requests, and HTTPS clones. Displayed as configured/not set; clearing uses `postclone --config github_token clear`. On Unix the config file is written with `0600` permissions.
 
 ## Planned modules
 

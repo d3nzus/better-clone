@@ -1,4 +1,4 @@
-use better_clone::core::blueprint::{self, Meta, Requirement, Step};
+use postclone::core::blueprint::{self, Meta, Requirement, Step};
 
 #[test]
 fn parses_sample_blueprint() {

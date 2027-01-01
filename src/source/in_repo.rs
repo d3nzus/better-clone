@@ -2,7 +2,7 @@ use crate::app::github;
 use crate::core::repo_ref::RepoRef;
 use crate::source::RetrieveResult;
 
-const BLUEPRINT_FILE: &str = "better-clone.toml";
+const BLUEPRINT_FILE: &str = "postclone.toml";
 
 pub fn blueprint_url(repo_ref: &RepoRef) -> String {
     format!(
@@ -48,7 +48,7 @@ mod tests {
         let repo = RepoRef::parse("https://github.com/example/web-app").unwrap();
         assert_eq!(
             blueprint_url(&repo),
-            "https://raw.githubusercontent.com/example/web-app/main/better-clone.toml"
+            "https://raw.githubusercontent.com/example/web-app/main/postclone.toml"
         );
     }
 }

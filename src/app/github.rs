@@ -2,7 +2,7 @@ use base64::{Engine as _, engine::general_purpose::STANDARD};
 
 use crate::app::config;
 
-pub const TOKEN_HINT: &str = "Run `better-clone --config github_token <token>` with a token that has read access to the repository.";
+pub const TOKEN_HINT: &str = "Run `postclone --config github_token <token>` with a token that has read access to the repository.";
 
 pub fn has_token() -> bool {
     config::github_token().is_some()

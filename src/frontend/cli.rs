@@ -3,11 +3,11 @@ use pico_args::Arguments;
 
 pub const HELP: &str = "
 Usage:
-  better-clone <Repository Link>            Clone repository
-  better-clone --config <variable> [value]  View or set a config variable
-  better-clone -u, --update                 Update to the latest version
-  better-clone -h, --help                   View help
-  better-clone -v, -V, --version            View version
+  postclone <Repository Link>            Clone repository
+  postclone --config <variable> [value]  View or set a config variable
+  postclone -u, --update                 Update to the latest version
+  postclone -h, --help                   View help
+  postclone -v, -V, --version            View version
 ";
 
 #[derive(Debug, PartialEq, Eq)]

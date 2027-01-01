@@ -32,7 +32,7 @@ pub fn list_repo_files(repo_ref: &RepoRef) -> Result<Vec<String>, String> {
     let request = github::with_auth(
         ureq::get(&url)
             .set("Accept", "application/vnd.github+json")
-            .set("User-Agent", "better-clone"),
+            .set("User-Agent", "postclone"),
     );
     let response = request.call();
 
@@ -200,8 +200,8 @@ mod tests {
 
     #[test]
     #[ignore = "requires a configured github_token with access to the private repository"]
-    fn lists_files_for_better_clone_repo() {
-        let repo = RepoRef::parse("https://github.com/d3nzus/better-clone").unwrap();
+    fn lists_files_for_postclone_repo() {
+        let repo = RepoRef::parse("https://github.com/d3nzus/postclone").unwrap();
         let files = list_repo_files(&repo).unwrap();
 
         assert!(files.contains(&"Cargo.toml".to_string()));

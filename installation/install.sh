@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-REPO="d3nzus/better-clone"
+REPO="d3nzus/postclone"
 INSTALL_DIR="${INSTALL_DIR:-$HOME/.local/bin}"
 
 fail() {
@@ -15,7 +15,7 @@ arch="$(uname -m)"
 case "$os" in
     Linux)
         case "$arch" in
-            x86_64 | amd64) asset="better-clone-linux-x86_64" ;;
+            x86_64 | amd64) asset="postclone-linux-x86_64" ;;
             *) fail "unsupported Linux architecture: $arch" ;;
         esac
         ;;
@@ -23,7 +23,7 @@ case "$os" in
         fail "macOS binaries are not published yet"
         ;;
     MINGW* | MSYS* | CYGWIN*)
-        fail "on Windows, run 'irm https://d3nzus.github.io/better-clone/install.ps1 | iex' in PowerShell"
+        fail "on Windows, run 'irm https://d3nzus.github.io/postclone/install.ps1 | iex' in PowerShell"
         ;;
     *)
         fail "unsupported operating system: $os"
@@ -33,9 +33,9 @@ esac
 url="https://github.com/$REPO/releases/latest/download/$asset"
 
 mkdir -p "$INSTALL_DIR"
-curl -fsSL "$url" -o "$INSTALL_DIR/better-clone" ||
+curl -fsSL "$url" -o "$INSTALL_DIR/postclone" ||
     fail "failed to download $url"
-chmod +x "$INSTALL_DIR/better-clone"
+chmod +x "$INSTALL_DIR/postclone"
 
 # Add INSTALL_DIR to PATH in the user's shell config if not already present.
 path_line="export PATH=\"$INSTALL_DIR:\$PATH\""
@@ -50,4 +50,4 @@ if [ ! -f "$HOME/.bashrc" ] && [ ! -f "$HOME/.zshrc" ] && [ ! -f "$HOME/.profile
     printf '%s\n' "$path_line" > "$HOME/.profile"
 fi
 
-echo "better-clone installed. Please restart your terminal."
+echo "postclone installed. Please restart your terminal."

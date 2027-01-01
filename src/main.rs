@@ -1,9 +1,9 @@
 // parse args, dispatch commands, map errors to exit codes
 use std::process::ExitCode;
 
-use better_clone::app::{config, run, update};
-use better_clone::frontend::cli::{self, Command};
-use better_clone::source::supabase;
+use postclone::app::{config, run, update};
+use postclone::frontend::cli::{self, Command};
+use postclone::source::supabase;
 
 fn main() -> ExitCode {
     supabase::init();
@@ -14,7 +14,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Ok(Command::Version) => {
-            println!("better-clone {}", env!("CARGO_PKG_VERSION"));
+            println!("postclone {}", env!("CARGO_PKG_VERSION"));
             ExitCode::SUCCESS
         }
         Ok(Command::Update) => update::run_update(),

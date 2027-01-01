@@ -1,4 +1,4 @@
-use better_clone::core::repo_ref::RepoRef;
+use postclone::core::repo_ref::RepoRef;
 
 fn parsed(input: &str) -> RepoRef {
     RepoRef::parse(input).unwrap_or_else(|err| panic!("expected {input:?} to parse: {err}"))

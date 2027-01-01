@@ -32,7 +32,7 @@ fn config_path() -> Option<PathBuf> {
     #[cfg(windows)]
     {
         env::var_os("APPDATA")
-            .map(|dir| PathBuf::from(dir).join("better-clone").join("config.toml"))
+            .map(|dir| PathBuf::from(dir).join("postclone").join("config.toml"))
     }
 
     #[cfg(target_os = "macos")]
@@ -41,7 +41,7 @@ fn config_path() -> Option<PathBuf> {
             PathBuf::from(home)
                 .join("Library")
                 .join("Application Support")
-                .join("better-clone")
+                .join("postclone")
                 .join("config.toml")
         })
     }
@@ -51,7 +51,7 @@ fn config_path() -> Option<PathBuf> {
         env::var_os("XDG_CONFIG_HOME")
             .map(PathBuf::from)
             .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
-            .map(|dir| dir.join("better-clone").join("config.toml"))
+            .map(|dir| dir.join("postclone").join("config.toml"))
     }
 
     #[cfg(not(any(unix, windows)))]
@@ -180,11 +180,11 @@ fn get_value(variable: &str) -> Result<(), String> {
             "platform is checked on your first clone and is immutable to the user. It determines the behavior of certain steps."
         }
         "trust" => {
-            "trust toggles trust mode. When turned on, better-clone accepts unverified blueprints from registry."
+            "trust toggles trust mode. When turned on, postclone accepts unverified blueprints from registry."
         }
         "infer" => "infer toggles inference mode. Inference mode is an experimental feature.",
         "github_token" => {
-            "github_token is a personal access token used for private GitHub lookups and HTTPS clones. Set it with `better-clone --config github_token <token>` and clear it with `better-clone --config github_token clear`."
+            "github_token is a personal access token used for private GitHub lookups and HTTPS clones. Set it with `postclone --config github_token <token>` and clear it with `postclone --config github_token clear`."
         }
         _ => "invalid variable",
     };

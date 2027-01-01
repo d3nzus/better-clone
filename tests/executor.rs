@@ -2,9 +2,9 @@ use std::fs;
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use better_clone::core::blueprint::{Meta, Step};
-use better_clone::core::plan::Plan;
-use better_clone::executor;
+use postclone::core::blueprint::{Meta, Step};
+use postclone::core::plan::Plan;
+use postclone::executor;
 
 #[test]
 fn executes_clone_step() {
@@ -13,7 +13,7 @@ fn executes_clone_step() {
         .unwrap()
         .as_nanos();
     let base = std::env::temp_dir().join(format!(
-        "better-clone-executor-test-{}-{nonce}",
+        "postclone-executor-test-{}-{nonce}",
         std::process::id()
     ));
     let source = base.join("source.git");

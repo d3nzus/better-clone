@@ -1,18 +1,18 @@
-# Contributing to better-clone
+# Contributing to postclone
 
-Thank you for your interest in contributing to **better-clone**! Contributions of all kinds are welcome, whether it's fixing a bug, improving blueprint parsing, adding executor steps, or improving documentation.
+Thank you for your interest in contributing to **postclone**! Contributions of all kinds are welcome, whether it's fixing a bug, improving blueprint parsing, adding executor steps, or improving documentation.
 
 ## Getting Started
 
 ### 1. Fork the Repository
 
-Fork the [better-clone](https://github.com/d3nzus/better-clone) repository to your own GitHub account.
+Fork the [postclone](https://github.com/d3nzus/postclone) repository to your own GitHub account.
 
 Then clone your fork:
 
 ```bash
-git clone https://github.com/<your-username>/better-clone
-cd better-clone
+git clone https://github.com/<your-username>/postclone
+cd postclone
 ```
 
 ### 2. Create a Branch
@@ -68,11 +68,11 @@ Push your branch to your fork:
 git push origin feature/my-feature
 ```
 
-Your changes should be pushed to **your fork**, not directly to the main `better-clone` repository.
+Your changes should be pushed to **your fork**, not directly to the main `postclone` repository.
 
 ### 6. Open a Pull Request
 
-On GitHub, open a **Pull Request** from your fork and branch to the `main` branch of `better-clone`.
+On GitHub, open a **Pull Request** from your fork and branch to the `main` branch of `postclone`.
 
 In your pull request, briefly describe:
 
@@ -83,7 +83,7 @@ In your pull request, briefly describe:
 
 ## Reporting Issues
 
-Found a bug or have an idea for better-clone? Open an issue on the repository.
+Found a bug or have an idea for postclone? Open an issue on the repository.
 
 When reporting a bug, include:
 
@@ -96,6 +96,6 @@ When reporting a bug, include:
 
 ## Code of Conduct
 
-Please be respectful and constructive when contributing. `better-clone` is an open-source project, and everyone should be able to participate in a welcoming environment. See [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) for the full expectations and enforcement process.
+Please be respectful and constructive when contributing. `postclone` is an open-source project, and everyone should be able to participate in a welcoming environment. See [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) for the full expectations and enforcement process.
 
-Thank you for helping make **better-clone** better!
+Thank you for helping make **postclone** better!

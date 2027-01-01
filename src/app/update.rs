@@ -8,12 +8,12 @@ use std::process::ExitCode;
 use crate::frontend::ui;
 use crate::source::supabase;
 
-const REPO: &str = "d3nzus/better-clone";
+const REPO: &str = "d3nzus/postclone";
 
 fn asset_name() -> Option<&'static str> {
     match (std::env::consts::OS, std::env::consts::ARCH) {
-        ("linux", "x86_64") => Some("better-clone-linux-x86_64"),
-        ("windows", "x86_64") => Some("better-clone-windows-x86_64.exe"),
+        ("linux", "x86_64") => Some("postclone-linux-x86_64"),
+        ("windows", "x86_64") => Some("postclone-windows-x86_64.exe"),
         _ => None,
     }
 }

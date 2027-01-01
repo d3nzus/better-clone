@@ -1,5 +1,5 @@
-use better_clone::core::blueprint::{Meta, Requirement, Step};
-use better_clone::core::plan::Plan;
+use postclone::core::blueprint::{Meta, Requirement, Step};
+use postclone::core::plan::Plan;
 
 #[test]
 fn generates_preview_matching_sample() {
@@ -24,7 +24,7 @@ fn generates_preview_matching_sample() {
         "\
 Blueprint loaded.
 
-better-clone will:
+postclone will:
     1. Clone github.com/example/cli-tool at 0123456
     2. Install dependencies
     3. Run: ./scripts/gen-config.sh        [high risk]
@@ -58,7 +58,7 @@ fn preview_handles_remaining_steps_and_missing_commit() {
         "\
 Blueprint loaded.
 
-better-clone will:
+postclone will:
     1. Clone github.com/example/web-app
     2. Copy .env.example to .env
     3. Build docker image web-app:dev
@@ -95,7 +95,7 @@ fn preview_verifies_requirements_before_steps() {
         "\
 Blueprint loaded.
 
-better-clone will:
+postclone will:
     1. Verify dependencies and install if necessary (node 22, pnpm 10, docker)
     2. Clone github.com/example/web-app
     3. Install dependencies
@@ -119,7 +119,7 @@ fn preview_omits_verification_without_requirements() {
         "\
 Blueprint loaded.
 
-better-clone will:
+postclone will:
     1. Clone github.com/example/web-app
     2. Install dependencies
 "
@@ -151,7 +151,7 @@ Sample web app
 Note from blueprint author:
 This will set up the project locally.
 
-better-clone will:
+postclone will:
     1. Clone github.com/example/web-app
     2. Install dependencies
 "
