@@ -98,7 +98,7 @@ Supported providers include GitHub, GitLab (including nested groups and self-hos
 
 ### Configuration
 
-Config values are stored in `config.toml` under the platform config directory (`~/.config/postclone/config.toml` on Linux, `~/Library/Application Support/postclone/config.toml` on macOS, `%APPDATA%\postclone\config.toml` on Windows).
+Config values are stored in `config.toml` under the platform config directory (`~/.config/postclone/config.toml` on Linux, `~/Library/Application Support/postclone/config.toml` on macOS, `%APPDATA%\postclone\config.toml` on Windows). Existing settings under the legacy `better-clone` directory are read as a fallback when the new config file does not exist yet.
 
 | Variable | Values | Default | Meaning |
 | --- | --- | --- | --- |

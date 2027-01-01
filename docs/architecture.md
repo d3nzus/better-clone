@@ -58,7 +58,7 @@ Clone transport is preserved from the link supplied by the user: HTTPS links clo
 
 ## Configuration
 
-`app/config.rs` stores user settings in `config.toml` under the platform config directory:
+`app/config.rs` stores user settings in `config.toml` under the platform config directory. If the current `postclone` config file does not exist, the legacy `better-clone` config directory is read as a fallback; the next write uses the new location.
 
 - `platform` — detected on first use and read-only; used by install/verify steps.
 - `trust` — when true, accepts unverified exact-author blueprints from the registry. Cross-author fallback always requires `trustworthy = true`.

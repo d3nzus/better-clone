@@ -1,6 +1,6 @@
 # Blueprint format
 
-If you want your repository to be usable by `postclone`, add a `postclone.toml` file to the root of your repository's `main` branch.
+If you want your repository to be usable by `postclone`, add a `postclone.toml` file to the root of your repository's `main` branch. The legacy `better-clone.toml` filename is also read as a fallback when `postclone.toml` is absent.
 
 `postclone` checks for it automatically before looking in the registry, so an in-repo blueprint always takes priority. If the file exists, `postclone` loads it directly instead of using the registry or the default blueprint; an invalid in-repo blueprint causes the run to fail with a parse error rather than falling back.
 

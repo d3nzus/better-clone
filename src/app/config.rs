@@ -1,6 +1,6 @@
 use std::env;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
@@ -28,10 +28,10 @@ impl Config {
     }
 }
 
-fn config_path() -> Option<PathBuf> {
+fn config_path_for(app: &str) -> Option<PathBuf> {
     #[cfg(windows)]
     {
-        env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join("postclone").join("config.toml"))
+        env::var_os("APPDATA").map(|dir| PathBuf::from(dir).join(app).join("config.toml"))
     }
 
     #[cfg(target_os = "macos")]
@@ -40,7 +40,7 @@ fn config_path() -> Option<PathBuf> {
             PathBuf::from(home)
                 .join("Library")
                 .join("Application Support")
-                .join("postclone")
+                .join(app)
                 .join("config.toml")
         })
     }
@@ -50,23 +50,39 @@ fn config_path() -> Option<PathBuf> {
         env::var_os("XDG_CONFIG_HOME")
             .map(PathBuf::from)
             .or_else(|| env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
-            .map(|dir| dir.join("postclone").join("config.toml"))
+            .map(|dir| dir.join(app).join("config.toml"))
     }
 
     #[cfg(not(any(unix, windows)))]
     {
+        let _ = app;
         None
     }
 }
 
+fn config_path() -> Option<PathBuf> {
+    config_path_for("postclone")
+}
+
+fn legacy_config_path() -> Option<PathBuf> {
+    config_path_for("better-clone")
+}
+
+fn load_from_path(path: Option<&Path>) -> Option<Config> {
+    let contents = fs::read_to_string(path?).ok()?;
+    toml::from_str(&contents).ok()
+}
+
+fn load_from_paths(primary: Option<&Path>, legacy: Option<&Path>) -> Config {
+    load_from_path(primary)
+        .or_else(|| load_from_path(legacy))
+        .unwrap_or_default()
+}
+
 fn load() -> Config {
-    let Some(path) = config_path() else {
-        return Config::default();
-    };
-    let Ok(contents) = fs::read_to_string(path) else {
-        return Config::default();
-    };
-    toml::from_str(&contents).unwrap_or_default()
+    let primary = config_path();
+    let legacy = legacy_config_path();
+    load_from_paths(primary.as_deref(), legacy.as_deref())
 }
 
 fn save(config: &Config) -> Result<(), String> {
@@ -300,6 +316,39 @@ mod tests {
         assert_eq!(parse_token("UNSET").unwrap(), None);
         assert!(parse_token("token with spaces").is_err());
         assert!(parse_token("token\nwith\nnewline").is_err());
+    }
+
+    #[test]
+    fn reads_legacy_config_when_primary_is_missing() {
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let dir = std::env::temp_dir().join(format!(
+            "postclone-config-test-{}-{nonce}",
+            std::process::id()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        let primary = dir.join("postclone.toml");
+        let legacy = dir.join("better-clone.toml");
+        fs::write(
+            &legacy,
+            "trust = true\ninfer = true\ngithub_token = \"legacy-token\"\n",
+        )
+        .unwrap();
+
+        let config = load_from_paths(Some(&primary), Some(&legacy));
+        assert!(config.trust);
+        assert!(config.infer);
+        assert_eq!(config.github_token(), Some("legacy-token".to_string()));
+
+        fs::write(&primary, "trust = false\n").unwrap();
+        let config = load_from_paths(Some(&primary), Some(&legacy));
+        assert!(!config.trust);
+        assert!(!config.infer);
+        assert_eq!(config.github_token(), None);
+
+        let _ = fs::remove_dir_all(&dir);
     }
 
     #[test]

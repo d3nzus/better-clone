@@ -2,7 +2,7 @@ use crate::app::github;
 use crate::core::repo_ref::{Provider, RepoRef};
 use crate::source::RetrieveResult;
 
-const BLUEPRINT_FILE: &str = "postclone.toml";
+const BLUEPRINT_FILES: [&str; 2] = ["postclone.toml", "better-clone.toml"];
 
 pub fn blueprint_url(repo_ref: &RepoRef) -> String {
     blueprint_urls(repo_ref)
@@ -12,33 +12,39 @@ pub fn blueprint_url(repo_ref: &RepoRef) -> String {
 }
 
 fn blueprint_urls(repo_ref: &RepoRef) -> Vec<String> {
+    let mut urls = Vec::new();
+    for file in BLUEPRINT_FILES {
+        urls.extend(blueprint_urls_for_file(repo_ref, file));
+    }
+    urls
+}
+
+fn blueprint_urls_for_file(repo_ref: &RepoRef, file: &str) -> Vec<String> {
     let host = repo_ref.authority();
     let slug = repo_ref.slug();
     match repo_ref.provider() {
         Provider::GitHub => {
             vec![format!(
-                "https://raw.githubusercontent.com/{slug}/main/{BLUEPRINT_FILE}"
+                "https://raw.githubusercontent.com/{slug}/main/{file}"
             )]
         }
         Provider::GitLab => {
-            vec![format!("https://{host}/{slug}/-/raw/main/{BLUEPRINT_FILE}")]
+            vec![format!("https://{host}/{slug}/-/raw/main/{file}")]
         }
         Provider::Bitbucket => {
-            vec![format!("https://{host}/{slug}/raw/main/{BLUEPRINT_FILE}")]
+            vec![format!("https://{host}/{slug}/raw/main/{file}")]
         }
         Provider::Codeberg => {
-            vec![format!(
-                "https://{host}/{slug}/raw/branch/main/{BLUEPRINT_FILE}"
-            )]
+            vec![format!("https://{host}/{slug}/raw/branch/main/{file}")]
         }
         Provider::Generic => vec![
             // Gitea / Forgejo raw file layout.
-            format!("https://{host}/{slug}/raw/branch/main/{BLUEPRINT_FILE}"),
+            format!("https://{host}/{slug}/raw/branch/main/{file}"),
             // Self-hosted GitLab and other providers using the `/-/raw/` layout.
-            format!("https://{host}/{slug}/-/raw/main/{BLUEPRINT_FILE}"),
+            format!("https://{host}/{slug}/-/raw/main/{file}"),
         ],
         Provider::SourceHut => {
-            vec![format!("https://{host}/{slug}/blob/main/{BLUEPRINT_FILE}")]
+            vec![format!("https://{host}/{slug}/blob/main/{file}")]
         }
         Provider::AzureDevOps => {
             let (org, project) = repo_ref
@@ -46,7 +52,7 @@ fn blueprint_urls(repo_ref: &RepoRef) -> Vec<String> {
                 .split_once('/')
                 .unwrap_or((repo_ref.owner.as_str(), ""));
             vec![format!(
-                "https://dev.azure.com/{org}/{project}/_apis/git/repositories/{}/items?path=/{BLUEPRINT_FILE}&versionDescriptor.version=main&download=true&api-version=7.0",
+                "https://dev.azure.com/{org}/{project}/_apis/git/repositories/{}/items?path=/{file}&versionDescriptor.version=main&download=true&api-version=7.0",
                 repo_ref.name
             )]
         }
@@ -164,6 +170,20 @@ mod tests {
             vec![
                 "https://git.example.com/owner/web-app/raw/branch/main/postclone.toml",
                 "https://git.example.com/owner/web-app/-/raw/main/postclone.toml",
+                "https://git.example.com/owner/web-app/raw/branch/main/better-clone.toml",
+                "https://git.example.com/owner/web-app/-/raw/main/better-clone.toml",
+            ]
+        );
+    }
+
+    #[test]
+    fn falls_back_to_legacy_blueprint_filename() {
+        let repo = RepoRef::parse("https://github.com/example/web-app").unwrap();
+        assert_eq!(
+            blueprint_urls(&repo),
+            vec![
+                "https://raw.githubusercontent.com/example/web-app/main/postclone.toml",
+                "https://raw.githubusercontent.com/example/web-app/main/better-clone.toml",
             ]
         );
     }
