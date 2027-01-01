@@ -59,7 +59,7 @@ irm https://d3nzus.github.io/postclone/install.ps1 | iex
 ## Usage
 
 ```bash
-postclone <github-link> [options]
+postclone <repo-link> [options]
 postclone --config <variable> [value]
 postclone --help
 postclone --version
@@ -84,6 +84,17 @@ Accepted link formats:
 | HTTPS with `.git` | `https://github.com/owner/repo.git` |
 | SCP-style SSH | `git@github.com:owner/repo.git` |
 | SSH URL | `ssh://git@github.com/owner/repo.git` |
+
+Supported providers include GitHub, GitLab (including nested groups and self-hosted instances), Bitbucket, Codeberg, SourceHut, Azure DevOps, and self-hosted Gitea/Forgejo servers:
+
+| Provider | Example |
+| --- | --- |
+| GitLab | `https://gitlab.com/group/subgroup/project` |
+| Bitbucket | `https://bitbucket.org/workspace/repo` |
+| Codeberg | `https://codeberg.org/owner/repo` |
+| SourceHut | `https://git.sr.ht/~user/repo` |
+| Azure DevOps | `https://dev.azure.com/org/project/_git/repo` |
+| Self-hosted | `https://git.example.com/owner/repo` |
 
 ### Configuration
 
@@ -137,7 +148,7 @@ src/
 │   └── ui.rs            # Approval prompt and terminal helpers
 ├── core/
 │   ├── mod.rs
-│   ├── repo_ref.rs      # GitHub link parsing and validation
+│   ├── repo_ref.rs      # Repository link parsing and validation
 │   ├── blueprint.rs     # Blueprint and Step types (serde)
 │   └── plan.rs          # Plan and preview text
 ├── source/

@@ -112,10 +112,11 @@ impl Blueprint {
         if !self.requirements.is_empty() {
             steps.insert(0, Step::Verify);
         }
-        let clone_url = if self.repo.starts_with("github.com/") {
-            format!("https://{}", self.repo)
-        } else {
+        let has_scheme = self.repo.contains("://") || self.repo.starts_with("git@");
+        let clone_url = if has_scheme {
             self.repo.clone()
+        } else {
+            format!("https://{}", self.repo)
         };
         Plan {
             repo: self.repo,

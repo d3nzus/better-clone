@@ -76,7 +76,7 @@ fn run_repo(repo: &RepoRef, clone_options: CloneOptions) -> ExitCode {
 }
 
 fn pin_plan_repo(plan: &mut Plan, repo: &RepoRef) {
-    plan.repo = format!("github.com/{}", repo.slug());
+    plan.repo = repo.repo_id();
     plan.clone_url = repo.clone_url();
 }
 

@@ -24,12 +24,12 @@ pub fn create_blueprint_with_origin(
     let blueprint = format!(
         "\
 schema = 1
-repo = \"github.com/{}\"
+repo = \"{}\"
 
 [[steps]]
 type = \"clone\"
 ",
-        repo_ref.slug()
+        repo_ref.repo_id()
     );
     (blueprint, BlueprintOrigin::Default)
 }

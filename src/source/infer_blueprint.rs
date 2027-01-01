@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use crate::app::github;
-use crate::core::repo_ref::RepoRef;
+use crate::core::repo_ref::{Provider, RepoRef};
 use crate::source::supabase;
 use serde::Deserialize;
 
@@ -28,6 +28,13 @@ pub fn tree_url(repo_ref: &RepoRef) -> String {
 
 /// Fetch the repository file list from the GitHub trees API.
 pub fn list_repo_files(repo_ref: &RepoRef) -> Result<Vec<String>, String> {
+    if repo_ref.provider() != Provider::GitHub {
+        return Err(format!(
+            "blueprint inference is only supported for GitHub repositories (got {})",
+            repo_ref.repo_id()
+        ));
+    }
+
     let url = tree_url(repo_ref);
     let request = github::with_auth(
         ureq::get(&url)
@@ -99,7 +106,7 @@ pub fn crosscheck_file(
 }
 
 fn render_blueprint(repo_ref: &RepoRef, inferred_requirements: &[String]) -> String {
-    let mut blueprint = format!("schema = 1\nrepo = \"github.com/{}\"\n", repo_ref.slug());
+    let mut blueprint = format!("schema = 1\nrepo = \"{}\"\n", repo_ref.repo_id());
     if !inferred_requirements.is_empty() {
         blueprint.push_str("\nrequirements = [\n");
         for tool in inferred_requirements {
